@@ -34,9 +34,17 @@ dependencies:
     git:
       url: https://github.com/ailia-ai/ailia-audio-flutter.git
       ref: main
+
+  # Required by Qwen3-TTS (AILIA_VOICE_API_CALLBACK_VERSION 4).
+  ailia_tokenizer:
+    git:
+      url: https://github.com/ailia-ai/ailia-tokenizer-flutter.git
+      ref: main
   
   wav:
   audioplayers:
+  # Extracts the Qwen3-TTS Core ML models (.mlmodelc.zip)
+  archive: ^4.0.0
   path_provider:
   path:
   win32: 5.5.1
@@ -50,6 +58,10 @@ dev_dependencies:
     sdk: flutter
   flutter_test:
     sdk: flutter
+
+  # Used by test/download_model_test.dart to stub the documents directory.
+  path_provider_platform_interface:
+  plugin_platform_interface:
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
