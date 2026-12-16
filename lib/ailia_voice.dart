@@ -4,7 +4,7 @@
 // ignore_for_file: type=lint
 import 'dart:ffi' as ffi;
 
-/// Written for the FFI article
+/// Dart FFI bindings for ailia Voice (generated from native/ailia_voice.h)
 class ailiaVoiceFFI {
   /// Holds the symbol lookup function.
   final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
@@ -583,10 +583,10 @@ class ailiaVoiceFFI {
   /// Parameters:
   ///
   /// - `net`: A network instance pointer
-  /// - `dest`: The result is stored in the inference result destination buffer as numeric type data in the order of X,
+  /// - `dest`: The result is stored in the inference result destination buffer as float type data in the order of X,
   ///   Y, Z, and W. The buffer has the same size as the network file outputSize.
   /// - `dest_size`: The number of bytes for the destination buffer for the inference result
-  /// - `src`: The input is stored as numeric type data in the order of the inference data X, Y, Z, and W. The input has
+  /// - `src`: The input is stored as float type data in the order of the inference data X, Y, Z, and W. The input has
   ///   the same size as the network file inputSize.
   /// - `src_size`: The number of bytes of the inference data
   ///
@@ -772,7 +772,7 @@ class ailiaVoiceFFI {
   /// Parameters:
   ///
   /// - `net`: A network instance pointer
-  /// - `dest`: The result is stored in the inference result destination buffer as numeric type data in the order of X,
+  /// - `dest`: The result is stored in the inference result destination buffer as float type data in the order of X,
   ///   Y, Z, and W.
   /// - `dest_size`: The number of bytes for the inference result destination buffer
   /// - `blob_idx`: The index of the blob (0 to  ailiaGetBlobCount() -1)
@@ -1085,7 +1085,7 @@ class ailiaVoiceFFI {
   /// Parameters:
   ///
   /// - `net`: A network instance pointer
-  /// - `src`: The inference data is stored as numeric type data in the order of X, Y, Z, and W.
+  /// - `src`: The inference data is stored as float type data in the order of X, Y, Z, and W.
   /// - `src_size`: The number of bytes of the inference data
   /// - `blob_idx`: The index of the blob for input
   ///
@@ -1422,8 +1422,7 @@ class ailiaVoiceFFI {
   ///
   /// Parameters:
   ///
-  /// - `env`: The storage location of the computational environment information (valid until the AILIANetwork instance
-  ///   is destroyed)
+  /// - `env`: The storage location of the computational environment information (Valid until the library is released)
   /// - `env_idx`: The index of the computational environment information (0 to  ailiaGetEnvironmentCount() -1)
   /// - `version`: AILIA_ENVIRONMENT_VERSION
   ///
@@ -1454,8 +1453,7 @@ class ailiaVoiceFFI {
   /// Parameters:
   ///
   /// - `net`: A network instance pointer
-  /// - `env`: The storage location of the computational environment information (valid until the AILIANetwork instance
-  ///   is destroyed)
+  /// - `env`: The storage location of the computational environment information (Valid until the library is released)
   /// - `version`: AILIA_ENVIRONMENT_VERSION
   ///
   /// Returns:
@@ -2780,22 +2778,890 @@ class ailiaVoiceFFI {
           int Function(ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>,
               ffi.Pointer<ffi.Void>, int, int, int, double)>();
 
+  /// Creates a tokenizer instance.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A pointer to the tokenizer instance pointer
+  /// - `type`: AILIA_TOKENIZER_TYPE_*
+  /// - `flag`: OR of AILIA_TOKENIZER_FLAG_*
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Creates a tokenizer instance.
+  int ailiaTokenizerCreate(
+    ffi.Pointer<ffi.Pointer<AILIATokenizer>> net,
+    int type,
+    int flags,
+  ) {
+    return _ailiaTokenizerCreate(
+      net,
+      type,
+      flags,
+    );
+  }
+
+  late final _ailiaTokenizerCreatePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<ffi.Pointer<AILIATokenizer>>, ffi.Int,
+              ffi.Int)>>('ailiaTokenizerCreate');
+  late final _ailiaTokenizerCreate = _ailiaTokenizerCreatePtr.asFunction<
+      int Function(ffi.Pointer<ffi.Pointer<AILIATokenizer>>, int, int)>();
+
+  /// Open model file.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A pointer to the tokenizer instance pointer
+  /// - `path`: Path for SentencePiece
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Open a model file for SentencePiece. This API only requires for AILIA_TOKENIZER_TYPE_XLM_ROBERTA or AILIA_TOKENIZER_TYPE_MARIAN.
+  int ailiaTokenizerOpenModelFileA(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> path,
+  ) {
+    return _ailiaTokenizerOpenModelFileA(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenModelFileAPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Char>)>>('ailiaTokenizerOpenModelFileA');
+  late final _ailiaTokenizerOpenModelFileA =
+      _ailiaTokenizerOpenModelFileAPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  int ailiaTokenizerOpenModelFileW(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.WChar> path,
+  ) {
+    return _ailiaTokenizerOpenModelFileW(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenModelFileWPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.WChar>)>>('ailiaTokenizerOpenModelFileW');
+  late final _ailiaTokenizerOpenModelFileW =
+      _ailiaTokenizerOpenModelFileWPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>)>();
+
+  /// Open dictionary file.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A pointer to the tokenizer instance pointer
+  /// - `path`: Path for dictionary of Mecab
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Open a model file for Mecab. This API only requires for AILIA_TOKENIZER_TYPE_BERT_JAPANESE_XXX.
+  int ailiaTokenizerOpenDictionaryFileA(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> path,
+  ) {
+    return _ailiaTokenizerOpenDictionaryFileA(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenDictionaryFileAPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Char>)>>('ailiaTokenizerOpenDictionaryFileA');
+  late final _ailiaTokenizerOpenDictionaryFileA =
+      _ailiaTokenizerOpenDictionaryFileAPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  int ailiaTokenizerOpenDictionaryFileW(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.WChar> path,
+  ) {
+    return _ailiaTokenizerOpenDictionaryFileW(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenDictionaryFileWPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.WChar>)>>('ailiaTokenizerOpenDictionaryFileW');
+  late final _ailiaTokenizerOpenDictionaryFileW =
+      _ailiaTokenizerOpenDictionaryFileWPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>)>();
+
+  /// Open vocab file.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A pointer to the tokenizer instance pointer
+  /// - `path`: Path for Vocab file
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Open a vocab file (json for ROBERTA or WHISPER or GPT2 or QWEN2, txt for others).
+  int ailiaTokenizerOpenVocabFileA(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> path,
+  ) {
+    return _ailiaTokenizerOpenVocabFileA(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenVocabFileAPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Char>)>>('ailiaTokenizerOpenVocabFileA');
+  late final _ailiaTokenizerOpenVocabFileA =
+      _ailiaTokenizerOpenVocabFileAPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  int ailiaTokenizerOpenVocabFileW(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.WChar> path,
+  ) {
+    return _ailiaTokenizerOpenVocabFileW(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenVocabFileWPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.WChar>)>>('ailiaTokenizerOpenVocabFileW');
+  late final _ailiaTokenizerOpenVocabFileW =
+      _ailiaTokenizerOpenVocabFileWPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>)>();
+
+  /// Open merges file.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A pointer to the tokenizer instance pointer
+  /// - `path`: Path for merges file
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Open a merge file (txt). This API only requires for AILIA_TOKENIZER_TYPE_ROBERTA or AILIA_TOKENIZER_TYPE_WHISPER or AILIA_TOKENIZER_TYPE_GPT2 or AILIA_TOKENIZER_TYPE_QWEN2.
+  int ailiaTokenizerOpenMergeFileA(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> path,
+  ) {
+    return _ailiaTokenizerOpenMergeFileA(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenMergeFileAPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Char>)>>('ailiaTokenizerOpenMergeFileA');
+  late final _ailiaTokenizerOpenMergeFileA =
+      _ailiaTokenizerOpenMergeFileAPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  int ailiaTokenizerOpenMergeFileW(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.WChar> path,
+  ) {
+    return _ailiaTokenizerOpenMergeFileW(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenMergeFileWPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.WChar>)>>('ailiaTokenizerOpenMergeFileW');
+  late final _ailiaTokenizerOpenMergeFileW =
+      _ailiaTokenizerOpenMergeFileWPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>)>();
+
+  /// Open added tokens file.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A pointer to the tokenizer instance pointer
+  /// - `path`: Path for special token file
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Open an added tokens file (json) for WHISPER, XLM_ROBERTA or QWEN2. QWEN2 requires the vocab first. This flat file preserves IDs; special flags are read by OpenTokenizerConfigFile. Reloading the vocab after token registration returns INVALID_STATE.
+  int ailiaTokenizerOpenAddedTokensFileA(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> path,
+  ) {
+    return _ailiaTokenizerOpenAddedTokensFileA(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenAddedTokensFileAPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Char>)>>('ailiaTokenizerOpenAddedTokensFileA');
+  late final _ailiaTokenizerOpenAddedTokensFileA =
+      _ailiaTokenizerOpenAddedTokensFileAPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  int ailiaTokenizerOpenAddedTokensFileW(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.WChar> path,
+  ) {
+    return _ailiaTokenizerOpenAddedTokensFileW(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenAddedTokensFileWPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.WChar>)>>('ailiaTokenizerOpenAddedTokensFileW');
+  late final _ailiaTokenizerOpenAddedTokensFileW =
+      _ailiaTokenizerOpenAddedTokensFileWPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>)>();
+
+  /// Open tokenizer config file.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A pointer to the tokenizer instance pointer
+  /// - `path`: Path for config file
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Open a tokenizer config file (json) for BERT or QWEN2. For QWEN2, load tokenizer_config.json or tokenizer.json after the vocab to register explicit added-token IDs and special attributes.
+  int ailiaTokenizerOpenTokenizerConfigFileA(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> path,
+  ) {
+    return _ailiaTokenizerOpenTokenizerConfigFileA(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenTokenizerConfigFileAPtr = _lookup<
+          ffi.NativeFunction<
+              ffi.Int Function(
+                  ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>>(
+      'ailiaTokenizerOpenTokenizerConfigFileA');
+  late final _ailiaTokenizerOpenTokenizerConfigFileA =
+      _ailiaTokenizerOpenTokenizerConfigFileAPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  int ailiaTokenizerOpenTokenizerConfigFileW(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.WChar> path,
+  ) {
+    return _ailiaTokenizerOpenTokenizerConfigFileW(
+      net,
+      path,
+    );
+  }
+
+  late final _ailiaTokenizerOpenTokenizerConfigFileWPtr = _lookup<
+          ffi.NativeFunction<
+              ffi.Int Function(
+                  ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>)>>(
+      'ailiaTokenizerOpenTokenizerConfigFileW');
+  late final _ailiaTokenizerOpenTokenizerConfigFileW =
+      _ailiaTokenizerOpenTokenizerConfigFileWPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>)>();
+
+  /// Perform encode
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `text`: Text for encode (UTF8)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Get the encoded result with ailiaTokenizerGetTokens API.
+  /// Just like with split_special_tokens=True, Special Tokens are treated as strings by splitting them.
+  int ailiaTokenizerEncode(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> utf8,
+  ) {
+    return _ailiaTokenizerEncode(
+      net,
+      utf8,
+    );
+  }
+
+  late final _ailiaTokenizerEncodePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Char>)>>('ailiaTokenizerEncode');
+  late final _ailiaTokenizerEncode = _ailiaTokenizerEncodePtr.asFunction<
+      int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  /// Perform encode with special tokens
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `text`: Text for encode (UTF8)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Get the encoded result with ailiaTokenizerGetTokens API.
+  /// Similarly to split_special_tokens=False, special tokens will be output.
+  int ailiaTokenizerEncodeWithSpecialTokens(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> utf8,
+  ) {
+    return _ailiaTokenizerEncodeWithSpecialTokens(
+      net,
+      utf8,
+    );
+  }
+
+  late final _ailiaTokenizerEncodeWithSpecialTokensPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Char>)>>('ailiaTokenizerEncodeWithSpecialTokens');
+  late final _ailiaTokenizerEncodeWithSpecialTokens =
+      _ailiaTokenizerEncodeWithSpecialTokensPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>)>();
+
+  /// Gets the number of tokens.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `count`: The number of objects
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  int ailiaTokenizerGetTokenCount(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.UnsignedInt> count,
+  ) {
+    return _ailiaTokenizerGetTokenCount(
+      net,
+      count,
+    );
+  }
+
+  late final _ailiaTokenizerGetTokenCountPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.UnsignedInt>)>>('ailiaTokenizerGetTokenCount');
+  late final _ailiaTokenizerGetTokenCount =
+      _ailiaTokenizerGetTokenCountPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.UnsignedInt>)>();
+
+  /// Gets the tokens.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `tokens`: Token
+  /// - `count`: Token count
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// If  ailiaTokenizerEncode()  is not run at all, the function returns  [AILIA_STATUS_INVALID_STATE] .
+  int ailiaTokenizerGetTokens(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Int> tokens,
+    int count,
+  ) {
+    return _ailiaTokenizerGetTokens(
+      net,
+      tokens,
+      count,
+    );
+  }
+
+  late final _ailiaTokenizerGetTokensPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>,
+              ffi.UnsignedInt)>>('ailiaTokenizerGetTokens');
+  late final _ailiaTokenizerGetTokens = _ailiaTokenizerGetTokensPtr.asFunction<
+      int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, int)>();
+
+  /// Gets the word ID.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `word_ids`: Word ID
+  /// - `count`: Token count
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// If  ailiaTokenizerEncode()  is not run at all, the function returns  [AILIA_STATUS_INVALID_STATE] .
+  /// This is valid only for AILIA_TOKENIZER_TYPE_ROBERTA and AILIA_TOKENIZER_TYPE_BERT.
+  int ailiaTokenizerGetWordIDs(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Int> word_ids,
+    int count,
+  ) {
+    return _ailiaTokenizerGetWordIDs(
+      net,
+      word_ids,
+      count,
+    );
+  }
+
+  late final _ailiaTokenizerGetWordIDsPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>,
+              ffi.UnsignedInt)>>('ailiaTokenizerGetWordIDs');
+  late final _ailiaTokenizerGetWordIDs =
+      _ailiaTokenizerGetWordIDsPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, int)>();
+
+  /// Gets the Char start positions.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `char_starts`: Character start position
+  /// - `count`: Token count
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// If  ailiaTokenizerEncode()  is not run at all, the function returns  [AILIA_STATUS_INVALID_STATE] .
+  /// This is valid only for AILIA_TOKENIZER_TYPE_ROBERTA and AILIA_TOKENIZER_TYPE_BERT.
+  /// The character start positions in UTF-32 units corresponding to each token are returned.
+  int ailiaTokenizerGetCharStarts(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Int> char_starts,
+    int count,
+  ) {
+    return _ailiaTokenizerGetCharStarts(
+      net,
+      char_starts,
+      count,
+    );
+  }
+
+  late final _ailiaTokenizerGetCharStartsPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>,
+              ffi.UnsignedInt)>>('ailiaTokenizerGetCharStarts');
+  late final _ailiaTokenizerGetCharStarts =
+      _ailiaTokenizerGetCharStartsPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, int)>();
+
+  /// Gets the Char end positions.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `char_ends`: Char end position
+  /// - `count`: Token count
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// If  ailiaTokenizerEncode()  is not run at all, the function returns  [AILIA_STATUS_INVALID_STATE] .
+  /// This is valid only for AILIA_TOKENIZER_TYPE_ROBERTA and AILIA_TOKENIZER_TYPE_BERT.
+  /// The character end positions in UTF-32 units corresponding to each token are returned.
+  int ailiaTokenizerGetCharEnds(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Int> char_ends,
+    int count,
+  ) {
+    return _ailiaTokenizerGetCharEnds(
+      net,
+      char_ends,
+      count,
+    );
+  }
+
+  late final _ailiaTokenizerGetCharEndsPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>,
+              ffi.UnsignedInt)>>('ailiaTokenizerGetCharEnds');
+  late final _ailiaTokenizerGetCharEnds =
+      _ailiaTokenizerGetCharEndsPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, int)>();
+
+  /// Perform decode
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `tokens`: Tokens for decode
+  /// - `token_count`: The number of tokens
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Get the decoded result with ailiaTokenizerGetText API.
+  /// Similarly to skip_special_tokens=True, special tokens will not be output.
+  int ailiaTokenizerDecode(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Int> tokens,
+    int token_count,
+  ) {
+    return _ailiaTokenizerDecode(
+      net,
+      tokens,
+      token_count,
+    );
+  }
+
+  late final _ailiaTokenizerDecodePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>,
+              ffi.UnsignedInt)>>('ailiaTokenizerDecode');
+  late final _ailiaTokenizerDecode = _ailiaTokenizerDecodePtr.asFunction<
+      int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, int)>();
+
+  /// Perform decode with special tokens
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `tokens`: Tokens for decode
+  /// - `token_count`: The number of tokens
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Get the decoded result with ailiaTokenizerGetText API.
+  /// Similarly to skip_special_tokens=False, special tokens will be output.
+  int ailiaTokenizerDecodeWithSpecialTokens(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Int> tokens,
+    int token_count,
+  ) {
+    return _ailiaTokenizerDecodeWithSpecialTokens(
+      net,
+      tokens,
+      token_count,
+    );
+  }
+
+  late final _ailiaTokenizerDecodeWithSpecialTokensPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>,
+              ffi.UnsignedInt)>>('ailiaTokenizerDecodeWithSpecialTokens');
+  late final _ailiaTokenizerDecodeWithSpecialTokens =
+      _ailiaTokenizerDecodeWithSpecialTokensPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, int)>();
+
+  /// Gets the size of text. (Include null)
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `len`: The length of text
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  int ailiaTokenizerGetTextLength(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.UnsignedInt> len,
+  ) {
+    return _ailiaTokenizerGetTextLength(
+      net,
+      len,
+    );
+  }
+
+  late final _ailiaTokenizerGetTextLengthPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.UnsignedInt>)>>('ailiaTokenizerGetTextLength');
+  late final _ailiaTokenizerGetTextLength =
+      _ailiaTokenizerGetTextLengthPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.UnsignedInt>)>();
+
+  /// Gets the decoded text.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `text`: Text(UTF8)
+  /// - `len`: Buffer size
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// If  ailiaTokenizerDecode()  is not run at all, the function returns  [AILIA_STATUS_INVALID_STATE] .
+  int ailiaTokenizerGetText(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Char> text,
+    int len,
+  ) {
+    return _ailiaTokenizerGetText(
+      net,
+      text,
+      len,
+    );
+  }
+
+  late final _ailiaTokenizerGetTextPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>,
+              ffi.UnsignedInt)>>('ailiaTokenizerGetText');
+  late final _ailiaTokenizerGetText = _ailiaTokenizerGetTextPtr.asFunction<
+      int Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>, int)>();
+
+  /// Gets the size of vocab. (Include null)
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `size`: The size of vocab
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  int ailiaTokenizerGetVocabSize(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.UnsignedInt> size,
+  ) {
+    return _ailiaTokenizerGetVocabSize(
+      net,
+      size,
+    );
+  }
+
+  late final _ailiaTokenizerGetVocabSizePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.UnsignedInt>)>>('ailiaTokenizerGetVocabSize');
+  late final _ailiaTokenizerGetVocabSize =
+      _ailiaTokenizerGetVocabSizePtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.UnsignedInt>)>();
+
+  /// Perform encode
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `token`: Token
+  /// - `text`: Text of vocab (UTF8)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// There is no need to release the vocab.
+  /// The validity period of the vocab will last until the next time the ailiaTokenizer API is called.
+  int ailiaTokenizerGetVocab(
+    ffi.Pointer<AILIATokenizer> net,
+    int token,
+    ffi.Pointer<ffi.Pointer<ffi.Char>> vocab,
+  ) {
+    return _ailiaTokenizerGetVocab(
+      net,
+      token,
+      vocab,
+    );
+  }
+
+  late final _ailiaTokenizerGetVocabPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIATokenizer>, ffi.Int,
+              ffi.Pointer<ffi.Pointer<ffi.Char>>)>>('ailiaTokenizerGetVocab');
+  late final _ailiaTokenizerGetVocab = _ailiaTokenizerGetVocabPtr.asFunction<
+      int Function(ffi.Pointer<AILIATokenizer>, int,
+          ffi.Pointer<ffi.Pointer<ffi.Char>>)>();
+
+  /// Add SpecialToken
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  /// - `tokens`: Token(UTF8)
+  /// - `count`: The number of tokens
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// This is valid for ROBERTA, GPT2 and QWEN2 after loading the vocab. Adding an already registered token is ignored and its existing ID is preserved, including duplicates in one call. New token IDs follow registration order; load explicit-ID files to preserve pretrained model IDs.
+  int ailiaTokenizerAddSpecialTokens(
+    ffi.Pointer<AILIATokenizer> net,
+    ffi.Pointer<ffi.Pointer<ffi.Char>> tokens,
+    int count,
+  ) {
+    return _ailiaTokenizerAddSpecialTokens(
+      net,
+      tokens,
+      count,
+    );
+  }
+
+  late final _ailiaTokenizerAddSpecialTokensPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(
+              ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Pointer<ffi.Char>>,
+              ffi.UnsignedInt)>>('ailiaTokenizerAddSpecialTokens');
+  late final _ailiaTokenizerAddSpecialTokens =
+      _ailiaTokenizerAddSpecialTokensPtr.asFunction<
+          int Function(ffi.Pointer<AILIATokenizer>,
+              ffi.Pointer<ffi.Pointer<ffi.Char>>, int)>();
+
+  /// It destroys the tokenizer instance.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A tokenizer instance pointer
+  void ailiaTokenizerDestroy(
+    ffi.Pointer<AILIATokenizer> net,
+  ) {
+    return _ailiaTokenizerDestroy(
+      net,
+    );
+  }
+
+  late final _ailiaTokenizerDestroyPtr = _lookup<
+          ffi.NativeFunction<ffi.Void Function(ffi.Pointer<AILIATokenizer>)>>(
+      'ailiaTokenizerDestroy');
+  late final _ailiaTokenizerDestroy = _ailiaTokenizerDestroyPtr
+      .asFunction<void Function(ffi.Pointer<AILIATokenizer>)>();
+
+  /// Convert UTF8 character to UTF32 character.
+  ///
+  /// Parameters:
+  ///
+  /// - `utf32`: UTF32の文字
+  /// - `processed_byte`: Processed bytes on UTF8
+  /// - `utf8`: UTF8の文字
+  /// - `utf8_len`: Buffer Size
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  int ailiaTokenizerUtf8ToUtf32(
+    ffi.Pointer<ffi.UnsignedInt> utf32,
+    ffi.Pointer<ffi.UnsignedInt> processed_byte,
+    ffi.Pointer<ffi.Char> utf8,
+    int utf8_len,
+  ) {
+    return _ailiaTokenizerUtf8ToUtf32(
+      utf32,
+      processed_byte,
+      utf8,
+      utf8_len,
+    );
+  }
+
+  late final _ailiaTokenizerUtf8ToUtf32Ptr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(
+              ffi.Pointer<ffi.UnsignedInt>,
+              ffi.Pointer<ffi.UnsignedInt>,
+              ffi.Pointer<ffi.Char>,
+              ffi.UnsignedInt)>>('ailiaTokenizerUtf8ToUtf32');
+  late final _ailiaTokenizerUtf8ToUtf32 =
+      _ailiaTokenizerUtf8ToUtf32Ptr.asFunction<
+          int Function(ffi.Pointer<ffi.UnsignedInt>,
+              ffi.Pointer<ffi.UnsignedInt>, ffi.Pointer<ffi.Char>, int)>();
+
+  /// Convert UTF32 character to UTF8 character.
+  ///
+  /// Parameters:
+  ///
+  /// - `utf8`: UTF8 character(Require greater than 4byte)
+  /// - `processed_byte`: Processed bytes on UTF8
+  /// - `utf32`: UTF32 character
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  int ailiaTokenizerUtf32ToUtf8(
+    ffi.Pointer<ffi.Char> utf8,
+    ffi.Pointer<ffi.UnsignedInt> processed_byte,
+    int utf32,
+  ) {
+    return _ailiaTokenizerUtf32ToUtf8(
+      utf8,
+      processed_byte,
+      utf32,
+    );
+  }
+
+  late final _ailiaTokenizerUtf32ToUtf8Ptr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.UnsignedInt>,
+              ffi.UnsignedInt)>>('ailiaTokenizerUtf32ToUtf8');
+  late final _ailiaTokenizerUtf32ToUtf8 =
+      _ailiaTokenizerUtf32ToUtf8Ptr.asFunction<
+          int Function(
+              ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.UnsignedInt>, int)>();
+
   /// Creates a Voice instance.
   ///
   /// Parameters:
   ///
   /// - `net`: A pointer to the Voice instance pointer
   /// - `env_id`: The ID of the inference backend used for computation (obtained by  ailiaGetEnvironment() ). It is selected automatically if  [AILIA_ENVIRONMENT_ID_AUTO]  is specified.
-  /// - `num_thread`: The upper limit on the number of threads (It is set automatically if  [AILIA_MULTITHREAD_AUTO]
+  /// - `num_thread`: The upper limit on the number of threads (It is set automatically if
+  ///   [AILIA_MULTITHREAD_AUTO]  is specified.)
   /// - `memory_mode`: The memory mode (AILIA_MEMORY_MODE_*)
-  /// - `flag`: OR of AILIA_VOICE_FLAG_*
-  /// - `api_callback`: The callback for ailia API
+  /// - `flags`: OR of AILIA_VOICE_FLAG_*
+  /// - `callback`: The callback for ailia API
   /// - `version`: AILIA_VOICE_API_CALLBACK_VERSION
-  ///   is specified.)
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Creates a Voice instance.
   int ailiaVoiceCreate(
@@ -2842,7 +3708,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// You need to call before ailiaVoiceOpenDictionaryFileA.
   int ailiaVoiceSetUserDictionaryFileA(
@@ -2875,7 +3741,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// You need to call before ailiaVoiceOpenDictionaryFileW.
   int ailiaVoiceSetUserDictionaryFileW(
@@ -2908,7 +3774,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// For Chinese, GPT-SoVITS V1 requires only [AILIA_VOICE_DICTIONARY_TYPE_G2P_CN] .
   /// GPT-SoVITS V2 and V3 require both [AILIA_VOICE_DICTIONARY_TYPE_G2P_CN] and
@@ -2944,7 +3810,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// For Chinese, GPT-SoVITS V1 requires only [AILIA_VOICE_DICTIONARY_TYPE_G2P_CN] .
   /// GPT-SoVITS V2 and V3 require both [AILIA_VOICE_DICTIONARY_TYPE_G2P_CN] and
@@ -2985,7 +3851,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// This function is deprecated. Use ailiaVoiceOpenTacotron2ModelFileA, ailiaVoiceOpenGPTSoVITSV1ModelFileA,
   /// ailiaVoiceOpenGPTSoVITSV2ModelFileA instead.
@@ -3049,7 +3915,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// This function is deprecated. Use ailiaVoiceOpenTacotron2ModelFileW, ailiaVoiceOpenGPTSoVITSV1ModelFileW,
   /// ailiaVoiceOpenGPTSoVITSV2ModelFileW instead.
@@ -3111,7 +3977,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenTacotron2ModelFileA(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Char> encoder,
@@ -3162,7 +4028,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenTacotron2ModelFileW(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.WChar> encoder,
@@ -3213,7 +4079,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV1ModelFileA(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Char> encoder,
@@ -3264,7 +4130,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV1ModelFileW(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.WChar> encoder,
@@ -3317,7 +4183,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV2ModelFileA(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Char> encoder,
@@ -3378,7 +4244,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV2ModelFileW(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.WChar> encoder,
@@ -3441,7 +4307,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV3ModelFileA(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Char> encoder,
@@ -3512,7 +4378,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV3ModelFileW(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.WChar> encoder,
@@ -3566,7 +4432,7 @@ class ailiaVoiceFFI {
               ffi.Pointer<ffi.WChar>,
               ffi.Pointer<ffi.WChar>)>();
 
-  /// Set GPT-SoVITS V2-Pro models into a network instance.
+  /// Set GPT-SoVITS V2 Pro models into a network instance.
   ///
   /// Parameters:
   ///
@@ -3582,7 +4448,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV2ProModelFileA(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Char> encoder,
@@ -3633,7 +4499,7 @@ class ailiaVoiceFFI {
               ffi.Pointer<ffi.Char>,
               ffi.Pointer<ffi.Char>)>();
 
-  /// Set GPT-SoVITS V2-Pro models into a network instance.
+  /// Set GPT-SoVITS V2 Pro models into a network instance.
   ///
   /// Parameters:
   ///
@@ -3649,7 +4515,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceOpenGPTSoVITSV2ProModelFileW(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.WChar> encoder,
@@ -3700,17 +4566,189 @@ class ailiaVoiceFFI {
               ffi.Pointer<ffi.WChar>,
               ffi.Pointer<ffi.WChar>)>();
 
+  /// Set Qwen3-TTS models into a network instance.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A network instance pointer
+  /// - `encoder`: The path name to the onnx file (qwen3_tts_encoder_*.onnx) (MBSC)
+  /// - `prompt`: The path name to the onnx file (qwen3_tts_prompt_*.onnx) (MBSC)
+  /// - `codec_embedding`: The path name to the onnx file (qwen3_tts_codec_embedding_*.onnx) (MBSC)
+  /// - `talker`: The path name to the Talker (ONNX: qwen3_tts_talker_*_static_fp16.onnx,
+  ///   Core ML: qwen3_tts_talker_*_0.mlmodelc) (MBSC)
+  /// - `talker_1`: The path name to the second part of the Core ML Talker (qwen3_tts_talker_*_1.mlmodelc), or NULL
+  ///   for the ONNX Talker (MBSC)
+  /// - `code_predictor`: The path name to the onnx file (qwen3_tts_code_predictor_*.onnx) (MBSC)
+  /// - `decoder`: The path name to the onnx file (qwen3_tts_decoder_window_*.onnx) (MBSC)
+  /// - `vocab`: The path name to the vocab file (vocab.json) (MBSC)
+  /// - `merges`: The path name to the merge file (merges.txt) (MBSC)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Qwen3-TTS requires ailia SDK 1.7.0 or later.
+  /// A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+. Other platforms and builds with
+  /// Core ML disabled return [AILIA_VOICE_STATUS_UNIMPLEMENTED] .
+  /// The Core ML Talker is split in two: pass _0.mlmodelc as talker and _1.mlmodelc as talker_1.
+  /// Pass NULL as talker_1 for the ONNX Talker. Other combinations return [AILIA_VOICE_STATUS_INVALID_ARGUMENT] .
+  /// ONNX and Core ML can be mixed per model. Use ONNX for the encoder of the reference audio.
+  /// The OS compiles Core ML models for the device the first time they are opened, which takes about a minute. Later
+  /// opens use the OS cache. Call this function on a thread other than the UI thread.
+  /// The length one ailiaVoiceInference synthesizes is limited by the model's maximum length (see
+  /// ailiaVoiceSetMaxNewTokens).
+  /// Qwen3-TTS uses ailia Tokenizer to tokenize the text, so the ailiaTokenizer APIs must be set in the callback given
+  /// to ailiaVoiceCreate() . Otherwise [AILIA_VOICE_STATUS_INVALID_STATE] is returned.
+  int ailiaVoiceOpenQwen3TTSModelFileA(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.Char> encoder,
+    ffi.Pointer<ffi.Char> prompt,
+    ffi.Pointer<ffi.Char> codec_embedding,
+    ffi.Pointer<ffi.Char> talker,
+    ffi.Pointer<ffi.Char> talker_1,
+    ffi.Pointer<ffi.Char> code_predictor,
+    ffi.Pointer<ffi.Char> decoder,
+    ffi.Pointer<ffi.Char> vocab,
+    ffi.Pointer<ffi.Char> merges,
+  ) {
+    return _ailiaVoiceOpenQwen3TTSModelFileA(
+      net,
+      encoder,
+      prompt,
+      codec_embedding,
+      talker,
+      talker_1,
+      code_predictor,
+      decoder,
+      vocab,
+      merges,
+    );
+  }
+
+  late final _ailiaVoiceOpenQwen3TTSModelFileAPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(
+              ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>)>>('ailiaVoiceOpenQwen3TTSModelFileA');
+  late final _ailiaVoiceOpenQwen3TTSModelFileA =
+      _ailiaVoiceOpenQwen3TTSModelFileAPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>)>();
+
+  /// Set Qwen3-TTS models into a network instance.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A network instance pointer
+  /// - `encoder`: The path name to the onnx file (qwen3_tts_encoder_*.onnx) (UTF16)
+  /// - `prompt`: The path name to the onnx file (qwen3_tts_prompt_*.onnx) (UTF16)
+  /// - `codec_embedding`: The path name to the onnx file (qwen3_tts_codec_embedding_*.onnx) (UTF16)
+  /// - `talker`: The path name to the Talker (ONNX: qwen3_tts_talker_*_static_fp16.onnx,
+  ///   Core ML: qwen3_tts_talker_*_0.mlmodelc) (UTF16)
+  /// - `talker_1`: The path name to the second part of the Core ML Talker (qwen3_tts_talker_*_1.mlmodelc), or NULL
+  ///   for the ONNX Talker (UTF16)
+  /// - `code_predictor`: The path name to the onnx file (qwen3_tts_code_predictor_*.onnx) (UTF16)
+  /// - `decoder`: The path name to the onnx file (qwen3_tts_decoder_window_*.onnx) (UTF16)
+  /// - `vocab`: The path name to the vocab file (vocab.json) (UTF16)
+  /// - `merges`: The path name to the merge file (merges.txt) (UTF16)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Qwen3-TTS requires ailia SDK 1.7.0 or later.
+  /// A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+. Other platforms and builds with
+  /// Core ML disabled return [AILIA_VOICE_STATUS_UNIMPLEMENTED] .
+  /// The Core ML Talker is split in two: pass _0.mlmodelc as talker and _1.mlmodelc as talker_1.
+  /// Pass NULL as talker_1 for the ONNX Talker. Other combinations return [AILIA_VOICE_STATUS_INVALID_ARGUMENT] .
+  /// ONNX and Core ML can be mixed per model. Use ONNX for the encoder of the reference audio.
+  /// The OS compiles Core ML models for the device the first time they are opened, which takes about a minute. Later
+  /// opens use the OS cache. Call this function on a thread other than the UI thread.
+  /// The length one ailiaVoiceInference synthesizes is limited by the model's maximum length (see
+  /// ailiaVoiceSetMaxNewTokens).
+  /// Qwen3-TTS uses ailia Tokenizer to tokenize the text, so the ailiaTokenizer APIs must be set in the callback given
+  /// to ailiaVoiceCreate() . Otherwise [AILIA_VOICE_STATUS_INVALID_STATE] is returned.
+  int ailiaVoiceOpenQwen3TTSModelFileW(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.WChar> encoder,
+    ffi.Pointer<ffi.WChar> prompt,
+    ffi.Pointer<ffi.WChar> codec_embedding,
+    ffi.Pointer<ffi.WChar> talker,
+    ffi.Pointer<ffi.WChar> talker_1,
+    ffi.Pointer<ffi.WChar> code_predictor,
+    ffi.Pointer<ffi.WChar> decoder,
+    ffi.Pointer<ffi.WChar> vocab,
+    ffi.Pointer<ffi.WChar> merges,
+  ) {
+    return _ailiaVoiceOpenQwen3TTSModelFileW(
+      net,
+      encoder,
+      prompt,
+      codec_embedding,
+      talker,
+      talker_1,
+      code_predictor,
+      decoder,
+      vocab,
+      merges,
+    );
+  }
+
+  late final _ailiaVoiceOpenQwen3TTSModelFileWPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(
+              ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>)>>('ailiaVoiceOpenQwen3TTSModelFileW');
+  late final _ailiaVoiceOpenQwen3TTSModelFileW =
+      _ailiaVoiceOpenQwen3TTSModelFileWPtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>,
+              ffi.Pointer<ffi.WChar>)>();
+
   /// Perform g2p
   ///
   /// Parameters:
   ///
   /// - `net`: A Voice instance pointer
-  /// - `text`: Text(UTF8)
+  /// - `utf8`: Text(UTF8)
   /// - `g2p_type`: AILIA_VOICE_G2P_TYPE_*
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Get the result with ailiaVoiceGetFeatures API.
   int ailiaVoiceGraphemeToPhoneme(
@@ -3738,11 +4776,11 @@ class ailiaVoiceFFI {
   /// Parameters:
   ///
   /// - `net`: A Voice instance pointer
-  /// - `text`: Text (UTF8)
+  /// - `utf8`: Text (UTF8)
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Get the result with ailiaVoiceGetFeatures API.
   int ailiaVoiceExtractFullContext(
@@ -3772,7 +4810,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceGetFeatureLength(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.UnsignedInt> len,
@@ -3802,9 +4840,9 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
-  /// If  ailiaVoiceGraphemeToPhoneme()  or ailiaVoiceExtractFullContext() is not run at all, the function returns  [AILIA_STATUS_INVALID_STATE] .
+  /// If  ailiaVoiceGraphemeToPhoneme()  or ailiaVoiceExtractFullContext() is not run at all, the function returns  [AILIA_VOICE_STATUS_INVALID_STATE] .
   int ailiaVoiceGetFeatures(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Char> features,
@@ -3837,7 +4875,11 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// For GPT-SoVITS, pass the features of the text of the reference audio converted by ailiaVoiceGraphemeToPhoneme.
+  /// For Qwen3-TTS, pass the text of the reference audio as it is.
+  /// [AILIA_VOICE_STATUS_INVALID_STATE] is returned while Qwen3-TTS streaming generates a sentence.
   int ailiaVoiceSetReference(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Float> buf,
@@ -3869,7 +4911,119 @@ class ailiaVoiceFFI {
       int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Float>, int, int,
           int, ffi.Pointer<ffi.Char>)>();
 
-  /// Set the number of CFM sampling steps for GPT-SoVITS v3.
+  /// Gets the size of the reference data.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `size`: The size of the reference data (byte unit)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// See ailiaVoiceGetReferenceData for the reference data. The reference audio is computed here if it is not yet.
+  int ailiaVoiceGetReferenceDataSize(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.UnsignedInt> size,
+  ) {
+    return _ailiaVoiceGetReferenceDataSize(
+      net,
+      size,
+    );
+  }
+
+  late final _ailiaVoiceGetReferenceDataSizePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.UnsignedInt>)>>('ailiaVoiceGetReferenceDataSize');
+  late final _ailiaVoiceGetReferenceDataSize =
+      _ailiaVoiceGetReferenceDataSizePtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.UnsignedInt>)>();
+
+  /// Gets the reference data.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `buf`: The buffer for the reference data
+  /// - `buf_size`: Buffer size (byte unit, at least the size from ailiaVoiceGetReferenceDataSize)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// The reference data is what the open model computes from the reference audio set with ailiaVoiceSetReference.
+  /// Setting it with ailiaVoiceSetReferenceData gives the same speech without the reference audio. The reference
+  /// audio is computed here if it is not yet.
+  ///
+  /// It is available only for Qwen3-TTS; GPT-SoVITS returns [AILIA_VOICE_STATUS_UNIMPLEMENTED] , and Tacotron2
+  /// [AILIA_VOICE_STATUS_INVALID_STATE] . Call it after opening the model and setting a reference; otherwise, and while
+  /// Qwen3-TTS streaming generates a sentence, [AILIA_VOICE_STATUS_INVALID_STATE] is returned.
+  ///
+  /// The reference data holds the reference text, the codes the reference audio is encoded into, and the speaker
+  /// embedding. It holds no reference audio.
+  int ailiaVoiceGetReferenceData(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.Void> buf,
+    int buf_size,
+  ) {
+    return _ailiaVoiceGetReferenceData(
+      net,
+      buf,
+      buf_size,
+    );
+  }
+
+  late final _ailiaVoiceGetReferenceDataPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Void>,
+              ffi.UnsignedInt)>>('ailiaVoiceGetReferenceData');
+  late final _ailiaVoiceGetReferenceData =
+      _ailiaVoiceGetReferenceDataPtr.asFunction<
+          int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Void>, int)>();
+
+  /// Set the reference data from ailiaVoiceGetReferenceData as the reference for zero-shot voice synthesis.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `buf`: The reference data
+  /// - `buf_size`: The size of the reference data (byte unit)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// It is used in the same way as a reference set with ailiaVoiceSetReference, but needs no reference audio. As with
+  /// ailiaVoiceSetReference, it can be set before opening the model and is kept when a model is opened again.
+  ///
+  /// The reference data is for a Qwen3-TTS model of the same size (0.6B, 1.7B). [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is
+  /// returned for broken reference data and when the open model is not Qwen3-TTS. When the data is set before opening
+  /// the model, the model type is checked at synthesis, which returns [AILIA_VOICE_STATUS_INVALID_STATE] for another type.
+  /// [AILIA_VOICE_STATUS_INVALID_STATE] is also returned while Qwen3-TTS streaming generates a sentence.
+  int ailiaVoiceSetReferenceData(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.Void> buf,
+    int buf_size,
+  ) {
+    return _ailiaVoiceSetReferenceData(
+      net,
+      buf,
+      buf_size,
+    );
+  }
+
+  late final _ailiaVoiceSetReferenceDataPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Void>,
+              ffi.UnsignedInt)>>('ailiaVoiceSetReferenceData');
+  late final _ailiaVoiceSetReferenceData =
+      _ailiaVoiceSetReferenceDataPtr.asFunction<
+          int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Void>, int)>();
+
+  /// Set the number of CFM sampling steps for GPT-SoVITS V3.
   ///
   /// Parameters:
   ///
@@ -3878,7 +5032,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   int ailiaVoiceSetSampleSteps(
     ffi.Pointer<AILIAVoice> net,
     int steps,
@@ -3905,7 +5059,7 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Supported by GPT-SoVITS V2 and V3. Not effective for V1.
   int ailiaVoiceSetSpeed(
@@ -3925,19 +5079,227 @@ class ailiaVoiceFFI {
   late final _ailiaVoiceSetSpeed = _ailiaVoiceSetSpeedPtr
       .asFunction<int Function(ffi.Pointer<AILIAVoice>, double)>();
 
+  /// Set the sampling parameters of speech synthesis (temperature, top_k, top_p, repetition_penalty) at once.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `temperature`: Temperature (greater than 0; a negative value uses the model's default)
+  /// - `top_k`: The number of the most likely tokens to sample from (1 or more; a negative value uses the model's
+  ///   default)
+  /// - `top_p`: The cumulative probability of the most likely tokens to sample from (greater than 0 and at most 1;
+  ///   1 disables it; a negative value uses the model's default)
+  /// - `repetition_penalty`: Divisor of the scores of tokens already generated (greater than 0; 1 disables it;
+  ///   a negative value uses the model's default)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is returned for a value out of range. Pass a negative value to go back to the
+  /// model's default.
+  /// The setting is kept when a model is opened again. It applies from the next ailiaVoiceInference, and in streaming
+  /// from the next sentence that starts generating.
+  ///
+  /// How each model uses it, and its defaults:
+  /// - Qwen3-TTS: the sampling of the Talker (the first code group). The defaults are temperature 0.9, top_k 50,
+  /// top_p 1.0 and repetition_penalty 1.5. repetition_penalty applies to the last 64 tokens generated in the
+  /// sentence. The Code Predictor (code groups 2 to 16) is fixed at temperature 0.9 and top_k 50. When the end of
+  /// the sentence (EOS) is the most likely token, the sentence ends regardless of sampling.
+  /// - GPT-SoVITS (V1, V2, V3, V2 Pro): the sampling of semantic tokens in the T2S model. The defaults are
+  /// temperature 1.0, top_p 1.0, repetition_penalty 1.35, and top_k 5 for V1 and V2, 15 for V3 and V2 Pro.
+  /// - Tacotron2: not used, as it does not sample.
+  int ailiaVoiceSetSamplingParameters(
+    ffi.Pointer<AILIAVoice> net,
+    double temperature,
+    int top_k,
+    double top_p,
+    double repetition_penalty,
+  ) {
+    return _ailiaVoiceSetSamplingParameters(
+      net,
+      temperature,
+      top_k,
+      top_p,
+      repetition_penalty,
+    );
+  }
+
+  late final _ailiaVoiceSetSamplingParametersPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.Float, ffi.Int,
+              ffi.Float, ffi.Float)>>('ailiaVoiceSetSamplingParameters');
+  late final _ailiaVoiceSetSamplingParameters =
+      _ailiaVoiceSetSamplingParametersPtr.asFunction<
+          int Function(ffi.Pointer<AILIAVoice>, double, int, double, double)>();
+
+  /// Set the seed of the random numbers of speech synthesis.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `seed`: Seed (0 or more, 0 by default)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is returned for a negative value.
+  /// Every generation starts its random numbers from the seed, so the same input and settings give the same output.
+  /// Set another seed for another output. Generations run again (see [AILIA_VOICE_STATUS_EOS_NOT_REACHED] ) also
+  /// give the same output for the same input and settings. In streaming, each sentence starts its random numbers
+  /// from the seed.
+  /// The setting is kept when a model is opened again. It applies from the next ailiaVoiceInference, and in streaming
+  /// from the next sentence that starts generating.
+  ///
+  /// How each model uses it:
+  /// - Qwen3-TTS: the sampling of the Talker and the Code Predictor.
+  /// - GPT-SoVITS (V1, V2, V3, V2 Pro): not used. Their random numbers are internal to the models and cannot be set.
+  /// They start from the same numbers every time the process starts, and change with every inference.
+  /// - Tacotron2: not used.
+  int ailiaVoiceSetSeed(
+    ffi.Pointer<AILIAVoice> net,
+    int seed,
+  ) {
+    return _ailiaVoiceSetSeed(
+      net,
+      seed,
+    );
+  }
+
+  late final _ailiaVoiceSetSeedPtr = _lookup<
+          ffi
+          .NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.Int)>>(
+      'ailiaVoiceSetSeed');
+  late final _ailiaVoiceSetSeed = _ailiaVoiceSetSeedPtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>, int)>();
+
+  /// Set the limit of the audio frames one generation generates.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `max_new_tokens`: The limit of the audio frames (0 sets it from the length of the text (the default), -1 is
+  ///   the model's maximum length, and 1 or more is the number of frames)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Used by Qwen3-TTS. GPT-SoVITS and Tacotron2 do not use it. [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is returned for -2
+  /// or less.
+  /// A frame is 0.08 s (12.5 frames per second). For a generation that reaches the limit, see
+  /// [AILIA_VOICE_STATUS_EOS_NOT_REACHED] .
+  /// - 0 (default): the larger of 12 times the number of text tokens and 192 frames (about 15 s), a limit set from the
+  /// length of the text.
+  /// - -1: up to the model's maximum length (512 frames for ONNX, 1024 for Core ML, including the prompt of the
+  /// reference audio).
+  /// - 1 or more: it stops at that number of frames, even before the text has been read. In streaming, a sentence
+  /// does not generate more frames before ailiaVoiceStreamingFlush either.
+  /// With any setting, the sentence ends at the model's maximum length.
+  /// It applies to the whole text of ailiaVoiceInference, and in streaming to each sentence split automatically.
+  /// The setting is kept when a model is opened again. It applies from the next ailiaVoiceInference, and in streaming
+  /// from the next sentence that starts generating.
+  int ailiaVoiceSetMaxNewTokens(
+    ffi.Pointer<AILIAVoice> net,
+    int max_new_tokens,
+  ) {
+    return _ailiaVoiceSetMaxNewTokens(
+      net,
+      max_new_tokens,
+    );
+  }
+
+  late final _ailiaVoiceSetMaxNewTokensPtr = _lookup<
+          ffi
+          .NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.Int)>>(
+      'ailiaVoiceSetMaxNewTokens');
+  late final _ailiaVoiceSetMaxNewTokens = _ailiaVoiceSetMaxNewTokensPtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>, int)>();
+
+  /// Set how many times a generation that reached the generation limit without generating the end of the
+  /// sentence (EOS) is run again at most.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `max_retry_count`: The most times to generate again (0 or more, 3 by default, 0 does not generate again)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Used by ailiaVoiceInference of Qwen3-TTS. GPT-SoVITS and Tacotron2 do not use it.
+  /// [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is returned for a negative value.
+  /// The text is generated up to 1+max_retry_count times, and each new attempt takes the generation time of the
+  /// sentence again. See [AILIA_VOICE_STATUS_EOS_NOT_REACHED] for how it generates again, and that streaming does
+  /// not.
+  /// The setting is kept when a model is opened again. It applies from the next ailiaVoiceInference.
+  int ailiaVoiceSetMaxRetryCount(
+    ffi.Pointer<AILIAVoice> net,
+    int max_retry_count,
+  ) {
+    return _ailiaVoiceSetMaxRetryCount(
+      net,
+      max_retry_count,
+    );
+  }
+
+  late final _ailiaVoiceSetMaxRetryCountPtr = _lookup<
+          ffi
+          .NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.Int)>>(
+      'ailiaVoiceSetMaxRetryCount');
+  late final _ailiaVoiceSetMaxRetryCount = _ailiaVoiceSetMaxRetryCountPtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>, int)>();
+
+  /// Set the language for speech synthesis.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `language`: Language code (UTF8)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Used by Qwen3-TTS. GPT-SoVITS selects the language with the g2p_type argument of
+  /// ailiaVoiceGraphemeToPhoneme, so this setting is not used.
+  /// The language can be "auto", "zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es" or "it".
+  /// The default is "auto", which detects the language from the text.
+  /// Changing the language while Qwen3-TTS streaming generates a sentence returns [AILIA_VOICE_STATUS_INVALID_STATE] .
+  int ailiaVoiceSetLanguage(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.Char> language,
+  ) {
+    return _ailiaVoiceSetLanguage(
+      net,
+      language,
+    );
+  }
+
+  late final _ailiaVoiceSetLanguagePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.Char>)>>('ailiaVoiceSetLanguage');
+  late final _ailiaVoiceSetLanguage = _ailiaVoiceSetLanguagePtr.asFunction<
+      int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Char>)>();
+
   /// Set the model type used for G2P processing.
   ///
   /// Parameters:
   ///
   /// - `net`: A Voice instance pointer
-  /// - `model_type`: Model type (AILIA_VOICE_MODEL_TYPE_GPT_SOVITS, AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V2, AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V3, AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V2_PRO)
+  /// - `model_type`: Model type (AILIA_VOICE_MODEL_TYPE_GPT_SOVITS, AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V2,
+  ///   AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V3, AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V2_PRO)
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Used to set the model type when using G2P standalone without opening model files.
-  /// If ailiaVoiceOpenModelFileA or ailiaVoiceOpenGPTSoVITSV3ModelFileA is called, the model type is set automatically, so calling this API is not required.
+  /// A function that opens models (such as ailiaVoiceOpenGPTSoVITSV2ModelFileA) sets the model type automatically, so
+  /// calling this API is not required then.
   int ailiaVoiceSetModelType(
     ffi.Pointer<AILIAVoice> net,
     int model_type,
@@ -3960,13 +5322,17 @@ class ailiaVoiceFFI {
   /// Parameters:
   ///
   /// - `net`: A Voice instance pointer
-  /// - `text`: Text(UTF8)
+  /// - `utf8`: Text(UTF8)
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Get the result with ailiaVoiceGetWave API.
+  /// Returns [AILIA_VOICE_STATUS_INVALID_STATE] while Qwen3-TTS is streaming (after ailiaVoiceStreamingStart);
+  /// use ailiaVoiceStreamingPushText and ailiaVoiceStreamingCompute instead.
+  /// For Qwen3-TTS, [AILIA_VOICE_STATUS_EOS_NOT_REACHED] is returned when generating again does not reach the end
+  /// of the sentence (EOS) either.
   int ailiaVoiceInference(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Char> utf8,
@@ -3984,6 +5350,171 @@ class ailiaVoiceFFI {
   late final _ailiaVoiceInference = _ailiaVoiceInferencePtr.asFunction<
       int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Char>)>();
 
+  /// Starts text input streaming for Qwen3-TTS.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Call it after setting the models and the reference audio. [AILIA_VOICE_STATUS_UNIMPLEMENTED] is returned for
+  /// models other than Qwen3-TTS. Called while streaming, it discards the text not yet computed and the sentence being
+  /// generated, and starts again.
+  /// Streaming separates adding text (ailiaVoiceStreamingPushText, ailiaVoiceStreamingFlush), which returns at once
+  /// without computing, from computing (ailiaVoiceStreamingCompute).
+  /// The audio is generated sentence by sentence. A sentence is the text added up to ailiaVoiceStreamingFlush, or a
+  /// part of a long text split automatically, and is generated as one utterance.
+  /// The APIs of one instance are not thread-safe: call them from the same thread, ailiaVoiceStreamingPushText and
+  /// ailiaVoiceStreamingFlush included.
+  /// ailiaVoiceInference is unavailable while streaming.
+  int ailiaVoiceStreamingStart(
+    ffi.Pointer<AILIAVoice> net,
+  ) {
+    return _ailiaVoiceStreamingStart(
+      net,
+    );
+  }
+
+  late final _ailiaVoiceStreamingStartPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>)>>(
+          'ailiaVoiceStreamingStart');
+  late final _ailiaVoiceStreamingStart = _ailiaVoiceStreamingStartPtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>)>();
+
+  /// Adds text to the stream.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `utf8`: Text to add (UTF8, an empty string is accepted)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Only stores the text; ailiaVoiceStreamingCompute generates the audio. LLM output deltas can be passed as they
+  /// are, including UTF8 split inside a character.
+  /// [AILIA_VOICE_STATUS_INVALID_STATE] is returned before ailiaVoiceStreamingStart and after a generation error.
+  int ailiaVoiceStreamingPushText(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.Char> utf8,
+  ) {
+    return _ailiaVoiceStreamingPushText(
+      net,
+      utf8,
+    );
+  }
+
+  late final _ailiaVoiceStreamingPushTextPtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.Char>)>>('ailiaVoiceStreamingPushText');
+  late final _ailiaVoiceStreamingPushText =
+      _ailiaVoiceStreamingPushTextPtr.asFunction<
+          int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.Char>)>();
+
+  /// Ends the sentence with the text added so far.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Only records the end of the sentence; ailiaVoiceStreamingCompute generates the rest of it. Text added afterwards
+  /// forms the next sentence.
+  /// Calling it once at the end of the text (the end of an LLM response) is recommended. Long text is split
+  /// automatically at the end of a sentence in the text (。！？. ! ? and the like in each language), and in a long
+  /// sentence of the text at commas or spaces. Calling it at the end of every sentence in the text generates short
+  /// sentences on their own, which may lose their place and go on with garbled audio.
+  /// [AILIA_VOICE_STATUS_INVALID_STATE] is returned before ailiaVoiceStreamingStart and after a generation error.
+  int ailiaVoiceStreamingFlush(
+    ffi.Pointer<AILIAVoice> net,
+  ) {
+    return _ailiaVoiceStreamingFlush(
+      net,
+    );
+  }
+
+  late final _ailiaVoiceStreamingFlushPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>)>>(
+          'ailiaVoiceStreamingFlush');
+  late final _ailiaVoiceStreamingFlush = _ailiaVoiceStreamingFlushPtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>)>();
+
+  /// Generates audio from the added text a little at a time.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  /// - `more`: Where to store whether another call can make progress without new text (1 if it can, 0 otherwise)
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Each call generates up to 8 audio frames (0.64 s); ailiaVoiceGetWave returns only the audio generated by that
+  /// call (possibly zero samples). Call it again while more is 1, and wait for more text when it is 0. A sentence
+  /// before ailiaVoiceStreamingFlush is generated only as far as its text allows, so a call may yield zero samples
+  /// while little text has been added. A sentence ended by ailiaVoiceStreamingFlush keeps more at 1 until it has been
+  /// generated to the end; text added meanwhile is kept for the next sentence.
+  /// [AILIA_VOICE_STATUS_INVALID_STATE] is returned before ailiaVoiceStreamingStart and after a generation error; start
+  /// again with ailiaVoiceStreamingStart after an error.
+  /// [AILIA_VOICE_STATUS_EOS_NOT_REACHED] may be returned for a sentence that reached the generation limit without
+  /// generating the end of the sentence (EOS) (see that code).
+  int ailiaVoiceStreamingCompute(
+    ffi.Pointer<AILIAVoice> net,
+    ffi.Pointer<ffi.UnsignedInt> more,
+  ) {
+    return _ailiaVoiceStreamingCompute(
+      net,
+      more,
+    );
+  }
+
+  late final _ailiaVoiceStreamingComputePtr = _lookup<
+      ffi.NativeFunction<
+          ffi.Int Function(ffi.Pointer<AILIAVoice>,
+              ffi.Pointer<ffi.UnsignedInt>)>>('ailiaVoiceStreamingCompute');
+  late final _ailiaVoiceStreamingCompute =
+      _ailiaVoiceStreamingComputePtr.asFunction<
+          int Function(
+              ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.UnsignedInt>)>();
+
+  /// Ends streaming and restores normal inference mode.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: A Voice instance pointer
+  ///
+  /// Returns:
+  ///
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// Ends at once without computing: text not yet computed and the sentence being generated are discarded. To
+  /// synthesize to the end of the text, call ailiaVoiceStreamingFlush and then ailiaVoiceStreamingCompute until more
+  /// is 0 before ending.
+  /// Call this function to stop midway as well.
+  /// [AILIA_VOICE_STATUS_INVALID_STATE] is returned before ailiaVoiceStreamingStart.
+  int ailiaVoiceStreamingEnd(
+    ffi.Pointer<AILIAVoice> net,
+  ) {
+    return _ailiaVoiceStreamingEnd(
+      net,
+    );
+  }
+
+  late final _ailiaVoiceStreamingEndPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>)>>(
+          'ailiaVoiceStreamingEnd');
+  late final _ailiaVoiceStreamingEnd = _ailiaVoiceStreamingEndPtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>)>();
+
   /// Gets the information of wave.
   ///
   /// Parameters:
@@ -3995,7 +5526,9 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
+  ///
+  /// In streaming, it returns the information of the audio generated by the last ailiaVoiceStreamingCompute.
   int ailiaVoiceGetWaveInfo(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.UnsignedInt> samples,
@@ -4021,7 +5554,7 @@ class ailiaVoiceFFI {
       int Function(ffi.Pointer<AILIAVoice>, ffi.Pointer<ffi.UnsignedInt>,
           ffi.Pointer<ffi.UnsignedInt>, ffi.Pointer<ffi.UnsignedInt>)>();
 
-  /// Gets the decoded features.
+  /// Gets the wave.
   ///
   /// Parameters:
   ///
@@ -4031,9 +5564,10 @@ class ailiaVoiceFFI {
   ///
   /// Returns:
   ///
-  /// If this function is successful, it returns  [AILIA_STATUS_SUCCESS] , or an error code otherwise.
+  /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
-  /// If  ailiaVoiceInference() is not run at all, the function returns  [AILIA_STATUS_INVALID_STATE] .
+  /// If  ailiaVoiceInference() is not run at all, the function returns  [AILIA_VOICE_STATUS_INVALID_STATE] .
+  /// In streaming, it returns only the audio generated by the last ailiaVoiceStreamingCompute.
   int ailiaVoiceGetWave(
     ffi.Pointer<AILIAVoice> net,
     ffi.Pointer<ffi.Float> buf,
@@ -4084,6 +5618,10 @@ class ailiaVoiceFFI {
   ///
   /// The return value does not have to be released.
   /// The string is valid until the next ailiaVoice API function is called.
+  /// It is the detail of the API function called last. ailiaVoiceGetWaveInfo, ailiaVoiceGetWave,
+  /// ailiaVoiceGetFeatureLength and ailiaVoiceGetFeatures keep the detail of the function called before them.
+  /// When a status of ailia SDK, ailia Audio or ailia Tokenizer is returned as [AILIA_VOICE_STATUS_OTHER_ERROR] ,
+  /// the detail starts with "ailia status" and the original value.
   ffi.Pointer<ffi.Char> ailiaVoiceGetErrorDetail(
     ffi.Pointer<AILIAVoice> net,
   ) {
@@ -4098,98 +5636,6 @@ class ailiaVoiceFFI {
               ffi.Pointer<AILIAVoice>)>>('ailiaVoiceGetErrorDetail');
   late final _ailiaVoiceGetErrorDetail = _ailiaVoiceGetErrorDetailPtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<AILIAVoice>)>();
-}
-
-final class __mbstate_t extends ffi.Union {
-  @ffi.Array.multi([128])
-  external ffi.Array<ffi.Char> __mbstate8;
-
-  @ffi.LongLong()
-  external int _mbstateL;
-}
-
-final class __darwin_pthread_handler_rec extends ffi.Struct {
-  external ffi
-      .Pointer<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>
-      __routine;
-
-  external ffi.Pointer<ffi.Void> __arg;
-
-  external ffi.Pointer<__darwin_pthread_handler_rec> __next;
-}
-
-final class _opaque_pthread_attr_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([56])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_cond_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([40])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_condattr_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([8])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_mutex_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([56])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_mutexattr_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([8])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_once_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([8])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_rwlock_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([192])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_rwlockattr_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  @ffi.Array.multi([16])
-  external ffi.Array<ffi.Char> __opaque;
-}
-
-final class _opaque_pthread_t extends ffi.Struct {
-  @ffi.Long()
-  external int __sig;
-
-  external ffi.Pointer<__darwin_pthread_handler_rec> __cleanup_stack;
-
-  @ffi.Array.multi([8176])
-  external ffi.Array<ffi.Char> __opaque;
 }
 
 final class _ailiaFileCallback extends ffi.Struct {
@@ -4357,6 +5803,9 @@ final class _AILIAEnvironment extends ffi.Struct {
 
 typedef AILIAEnvironment = _AILIAEnvironment;
 
+/// トークナイズオブジェクトのインスタンス
+final class AILIATokenizer extends ffi.Opaque {}
+
 final class _AILIAVoiceApiCallback extends ffi.Struct {
   external AILIA_VOICE_USER_API_AILIA_AUDIO_RESAMPLE ailiaAudioResample;
 
@@ -4409,6 +5858,30 @@ final class _AILIAVoiceApiCallback extends ffi.Struct {
   external AILIA_VOICE_USER_API_AILIA_GET_ERROR_DETAIL ailiaGetErrorDetail;
 
   external AILIA_VOICE_USER_API_AILIA_COPY_BLOB_DATA ailiaCopyBlobData;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_CREATE ailiaTokenizerCreate;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_A
+      ailiaTokenizerOpenVocabFileA;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_W
+      ailiaTokenizerOpenVocabFileW;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_A
+      ailiaTokenizerOpenMergeFileA;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_W
+      ailiaTokenizerOpenMergeFileW;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_ENCODE ailiaTokenizerEncode;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKEN_COUNT
+      ailiaTokenizerGetTokenCount;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKENS
+      ailiaTokenizerGetTokens;
+
+  external AILIA_VOICE_USER_API_AILIA_TOKENIZER_DESTROY ailiaTokenizerDestroy;
 }
 
 typedef AILIA_VOICE_USER_API_AILIA_AUDIO_RESAMPLE = ffi.Pointer<
@@ -4602,85 +6075,72 @@ typedef DartAILIA_VOICE_USER_API_AILIA_COPY_BLOB_DATAFunction = int Function(
     int dst_blob_idx,
     ffi.Pointer<AILIANetwork> src_net,
     int src_blob_idx);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_CREATE = ffi.Pointer<
+    ffi.NativeFunction<AILIA_VOICE_USER_API_AILIA_TOKENIZER_CREATEFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_CREATEFunction = ffi.Int Function(
+    ffi.Pointer<ffi.Pointer<AILIATokenizer>>, ffi.Int, ffi.Int);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_CREATEFunction = int Function(
+    ffi.Pointer<ffi.Pointer<AILIATokenizer>>, int, int);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_A = ffi.Pointer<
+    ffi.NativeFunction<
+        AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_AFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_AFunction = ffi.Int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_AFunction = int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_W = ffi.Pointer<
+    ffi.NativeFunction<
+        AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_WFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_WFunction = ffi.Int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_VOCAB_FILE_WFunction = int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_A = ffi.Pointer<
+    ffi.NativeFunction<
+        AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_AFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_AFunction = ffi.Int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_AFunction = int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_W = ffi.Pointer<
+    ffi.NativeFunction<
+        AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_WFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_WFunction = ffi.Int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_OPEN_MERGE_FILE_WFunction = int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.WChar>);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_ENCODE = ffi.Pointer<
+    ffi.NativeFunction<AILIA_VOICE_USER_API_AILIA_TOKENIZER_ENCODEFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_ENCODEFunction = ffi.Int Function(
+    ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_ENCODEFunction = int Function(
+    ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Char>);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKEN_COUNT = ffi.Pointer<
+    ffi.NativeFunction<
+        AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKEN_COUNTFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKEN_COUNTFunction = ffi.Int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.UnsignedInt>);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKEN_COUNTFunction = int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.UnsignedInt>);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKENS = ffi.Pointer<
+    ffi
+    .NativeFunction<AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKENSFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKENSFunction
+    = ffi.Int Function(
+        ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, ffi.UnsignedInt);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_GET_TOKENSFunction = int
+    Function(ffi.Pointer<AILIATokenizer>, ffi.Pointer<ffi.Int>, int);
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_DESTROY = ffi.Pointer<
+    ffi.NativeFunction<AILIA_VOICE_USER_API_AILIA_TOKENIZER_DESTROYFunction>>;
+typedef AILIA_VOICE_USER_API_AILIA_TOKENIZER_DESTROYFunction = ffi.Void
+    Function(ffi.Pointer<AILIATokenizer>);
+typedef DartAILIA_VOICE_USER_API_AILIA_TOKENIZER_DESTROYFunction = void
+    Function(ffi.Pointer<AILIATokenizer>);
 
 /// ボイスオブジェクトのインスタンス
 final class AILIAVoice extends ffi.Opaque {}
 
 typedef AILIAVoiceApiCallback = _AILIAVoiceApiCallback;
-
-const int __has_safe_buffers = 1;
-
-const int __DARWIN_ONLY_64_BIT_INO_T = 0;
-
-const int __DARWIN_ONLY_UNIX_CONFORMANCE = 1;
-
-const int __DARWIN_ONLY_VERS_1050 = 0;
-
-const int __DARWIN_UNIX03 = 1;
-
-const int __DARWIN_64_BIT_INO_T = 1;
-
-const int __DARWIN_VERS_1050 = 1;
-
-const int __DARWIN_NON_CANCELABLE = 0;
-
-const String __DARWIN_SUF_64_BIT_INO_T = '\$INODE64';
-
-const String __DARWIN_SUF_1050 = '\$1050';
-
-const String __DARWIN_SUF_EXTSN = '\$DARWIN_EXTSN';
-
-const int __DARWIN_C_ANSI = 4096;
-
-const int __DARWIN_C_FULL = 900000;
-
-const int __DARWIN_C_LEVEL = 900000;
-
-const int __STDC_WANT_LIB_EXT1__ = 1;
-
-const int __DARWIN_NO_LONG_LONG = 0;
-
-const int _DARWIN_FEATURE_64_BIT_INODE = 1;
-
-const int _DARWIN_FEATURE_ONLY_UNIX_CONFORMANCE = 1;
-
-const int _DARWIN_FEATURE_UNIX_CONFORMANCE = 3;
-
-const int __has_ptrcheck = 0;
-
-const int __has_bounds_safety_attributes = 0;
-
-const int __DARWIN_NULL = 0;
-
-const int __PTHREAD_SIZE__ = 8176;
-
-const int __PTHREAD_ATTR_SIZE__ = 56;
-
-const int __PTHREAD_MUTEXATTR_SIZE__ = 8;
-
-const int __PTHREAD_MUTEX_SIZE__ = 56;
-
-const int __PTHREAD_CONDATTR_SIZE__ = 8;
-
-const int __PTHREAD_COND_SIZE__ = 40;
-
-const int __PTHREAD_ONCE_SIZE__ = 8;
-
-const int __PTHREAD_RWLOCK_SIZE__ = 192;
-
-const int __PTHREAD_RWLOCKATTR_SIZE__ = 16;
-
-const int __DARWIN_WCHAR_MAX = 2147483647;
-
-const int __DARWIN_WCHAR_MIN = -2147483648;
-
-const int __DARWIN_WEOF = -1;
-
-const int _FORTIFY_SOURCE = 2;
-
-const int NULL = 0;
-
-const int USER_ADDR_NULL = 0;
 
 const int AILIA_USER_API_SUCCESS = 0;
 
@@ -4704,6 +6164,8 @@ const int AILIA_STATUS_THREAD_ERROR = -6;
 
 const int AILIA_STATUS_INVALID_STATE = -7;
 
+const int AILIA_STATUS_UNSUPPORTED_NET = -9;
+
 const int AILIA_STATUS_UNSUPPORT_NET = -9;
 
 const int AILIA_STATUS_INVALID_LAYER = -10;
@@ -4711,6 +6173,8 @@ const int AILIA_STATUS_INVALID_LAYER = -10;
 const int AILIA_STATUS_INVALID_PARAMINFO = -11;
 
 const int AILIA_STATUS_NOT_FOUND = -12;
+
+const int AILIA_STATUS_GPU_UNSUPPORTED_LAYER = -13;
 
 const int AILIA_STATUS_GPU_UNSUPPORT_LAYER = -13;
 
@@ -4735,6 +6199,8 @@ const int AILIA_STATUS_LICENSE_BROKEN = -21;
 const int AILIA_STATUS_LICENSE_EXPIRED = -22;
 
 const int AILIA_STATUS_NDIMENSION_SHAPE = -23;
+
+const int AILIA_STATUS_ALREADY_LOADED = -24;
 
 const int AILIA_STATUS_OTHER_ERROR = -128;
 
@@ -4780,8 +6246,6 @@ const int AILIA_ENVIRONMENT_TYPE_BLAS = 1;
 
 const int AILIA_ENVIRONMENT_TYPE_GPU = 2;
 
-const int AILIA_ENVIRONMENT_TYPE_REMOTE = 3;
-
 const int AILIA_ENVIRONMENT_BACKEND_NONE = 0;
 
 const int AILIA_ENVIRONMENT_BACKEND_CUDA = 2;
@@ -4813,6 +6277,8 @@ const int AILIA_MEMORY_OPTIMAIZE_DEFAULT = 1;
 const int AILIA_PROFILE_DISABLE = 0;
 
 const int AILIA_PROFILE_AVERAGE = 1;
+
+const int AILIA_PROFILE_NETWORK = 2;
 
 const int AILIA_AUDIO_WIN_TYPE_HANN = 1;
 
@@ -4852,6 +6318,36 @@ const int AILIA_AUDIO_FILTFILT_PAD_EVEN = 2;
 
 const int AILIA_AUDIO_FILTFILT_PAD_CONSTANT = 3;
 
+const int AILIA_TOKENIZER_TYPE_WHISPER = 0;
+
+const int AILIA_TOKENIZER_TYPE_CLIP = 1;
+
+const int AILIA_TOKENIZER_TYPE_XLM_ROBERTA = 2;
+
+const int AILIA_TOKENIZER_TYPE_MARIAN = 3;
+
+const int AILIA_TOKENIZER_TYPE_BERT_JAPANESE_WORDPIECE = 4;
+
+const int AILIA_TOKENIZER_TYPE_BERT_JAPANESE_CHARACTER = 5;
+
+const int AILIA_TOKENIZER_TYPE_T5 = 6;
+
+const int AILIA_TOKENIZER_TYPE_ROBERTA = 7;
+
+const int AILIA_TOKENIZER_TYPE_BERT = 8;
+
+const int AILIA_TOKENIZER_TYPE_GPT2 = 9;
+
+const int AILIA_TOKENIZER_TYPE_LLAMA = 10;
+
+const int AILIA_TOKENIZER_TYPE_GEMMA = 11;
+
+const int AILIA_TOKENIZER_TYPE_QWEN2 = 12;
+
+const int AILIA_TOKENIZER_FLAG_NONE = 0;
+
+const int AILIA_TOKENIZER_FLAG_UTF8_SAFE = 1;
+
 const int AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK = 0;
 
 const int AILIA_VOICE_DICTIONARY_TYPE_G2P_EN = 1;
@@ -4870,11 +6366,47 @@ const int AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V3 = 3;
 
 const int AILIA_VOICE_MODEL_TYPE_GPT_SOVITS_V2_PRO = 4;
 
+const int AILIA_VOICE_MODEL_TYPE_QWEN3_TTS = 5;
+
 const int AILIA_VOICE_CLEANER_TYPE_BASIC = 0;
 
 const int AILIA_VOICE_CLEANER_TYPE_ENGLISH = 1;
 
 const int AILIA_VOICE_FLAG_NONE = 0;
+
+const int AILIA_VOICE_STATUS_SUCCESS = 0;
+
+const int AILIA_VOICE_STATUS_INVALID_ARGUMENT = -1;
+
+const int AILIA_VOICE_STATUS_ERROR_FILE_API = -2;
+
+const int AILIA_VOICE_STATUS_INVALID_VERSION = -3;
+
+const int AILIA_VOICE_STATUS_BROKEN = -4;
+
+const int AILIA_VOICE_STATUS_MEMORY_INSUFFICIENT = -5;
+
+const int AILIA_VOICE_STATUS_THREAD_ERROR = -6;
+
+const int AILIA_VOICE_STATUS_INVALID_STATE = -7;
+
+const int AILIA_VOICE_STATUS_UNSUPPORTED_NET = -9;
+
+const int AILIA_VOICE_STATUS_GPU_UNSUPPORTED_LAYER = -13;
+
+const int AILIA_VOICE_STATUS_GPU_ERROR = -14;
+
+const int AILIA_VOICE_STATUS_UNIMPLEMENTED = -15;
+
+const int AILIA_VOICE_STATUS_LICENSE_NOT_FOUND = -20;
+
+const int AILIA_VOICE_STATUS_LICENSE_BROKEN = -21;
+
+const int AILIA_VOICE_STATUS_LICENSE_EXPIRED = -22;
+
+const int AILIA_VOICE_STATUS_EOS_NOT_REACHED = -23;
+
+const int AILIA_VOICE_STATUS_OTHER_ERROR = -128;
 
 const int AILIA_VOICE_G2P_TYPE_GPT_SOVITS_EN = 1;
 
@@ -4882,6 +6414,4 @@ const int AILIA_VOICE_G2P_TYPE_GPT_SOVITS_JA = 2;
 
 const int AILIA_VOICE_G2P_TYPE_GPT_SOVITS_ZH = 3;
 
-const int AILIA_VOICE_TEXT_POST_PROCESS_APPEND_PUNCTUATION = 2;
-
-const int AILIA_VOICE_API_CALLBACK_VERSION = 3;
+const int AILIA_VOICE_API_CALLBACK_VERSION = 4;

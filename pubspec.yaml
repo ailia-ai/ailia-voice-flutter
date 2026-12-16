@@ -1,6 +1,6 @@
 name: ailia_voice
 description: "Speech synthesis library."
-version: 1.5.3
+version: 1.6.0
 homepage:
 
 environment:
@@ -17,7 +17,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
-  ffigen: ^21.0.0
+  ffigen: 14.0.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
