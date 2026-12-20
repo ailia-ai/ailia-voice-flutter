@@ -4433,15 +4433,17 @@ class ailiaVoiceFFI {
               ffi.Pointer<ffi.WChar>)>();
 
   /// Set GPT-SoVITS V2 Pro models into a network instance.
+  /// Use vits_ge.onnx or a .qnn or .neuron package. For synthesis pass the package as decoder1 with decoder2 and vits null. For export pass it as vits. Pass null for both decoders to export data,
+  /// or for both ssl and sv to synthesize from saved data.
   ///
   /// Parameters:
   ///
   /// - `net`: A network instance pointer
   /// - `encoder`: The path name to the onnx file (t2s_encoder.onnx) (MBSC)
-  /// - `decoder1`: The path name to the onnx file (t2s_fsdec.onnx) (MBSC)
-  /// - `decoder2`: The path name to the onnx file (t2s_sdec.onnx) (MBSC)
+  /// - `decoder1`: Model path (t2s_fsdec.onnx, .qnn or .neuron) (MBSC)
+  /// - `decoder2`: Step decoder path, or null for a .qnn or .neuron package (MBSC)
   /// - `ssl`: The path name to the onnx file (cnhubert.onnx) (MBSC)
-  /// - `vits`: The path name to the onnx file (vits.onnx) (MBSC)
+  /// - `vits`: Model path (ONNX or a .qnn or .neuron package for export) (MBSC)
   /// - `sv`: The path name to the onnx file (sv.onnx) (MBSC)
   /// - `chinese_bert`: The path name to the onnx file (chinese-roberta.onnx) (MBSC) (NULL to disable BERT)
   /// - `vocab`: The path name to the vocab file (vocab.txt) (MBSC) (NULL to disable BERT)
@@ -4500,6 +4502,8 @@ class ailiaVoiceFFI {
               ffi.Pointer<ffi.Char>)>();
 
   /// Set GPT-SoVITS V2 Pro models into a network instance.
+  /// Use vits_ge.onnx or a .qnn or .neuron package. For synthesis pass the package as decoder1 with decoder2 and vits null. For export pass it as vits. Pass null for both decoders to export data,
+  /// or for both ssl and sv to synthesize from saved data.
   ///
   /// Parameters:
   ///
@@ -4588,11 +4592,13 @@ class ailiaVoiceFFI {
   /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Qwen3-TTS requires ailia SDK 1.7.0 or later.
-  /// A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+. Other platforms and builds with
-  /// Core ML disabled return [AILIA_VOICE_STATUS_UNIMPLEMENTED] .
+  /// A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+.
+  /// Other platforms return [AILIA_VOICE_STATUS_UNIMPLEMENTED] .
   /// The Core ML Talker is split in two: pass _0.mlmodelc as talker and _1.mlmodelc as talker_1.
   /// Pass NULL as talker_1 for the ONNX Talker. Other combinations return [AILIA_VOICE_STATUS_INVALID_ARGUMENT] .
   /// ONNX and Core ML can be mixed per model. Use ONNX for the encoder of the reference audio.
+  /// Pass one .qnn or .neuron as decoder and NULL for prompt, codec_embedding, talker,
+  /// talker_1 and code_predictor. Use [ailiaVoiceGetModelName] to select the SoC.
   /// The OS compiles Core ML models for the device the first time they are opened, which takes about a minute. Later
   /// opens use the OS cache. Call this function on a thread other than the UI thread.
   /// The length one ailiaVoiceInference synthesizes is limited by the model's maximum length (see
@@ -4674,8 +4680,8 @@ class ailiaVoiceFFI {
   /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
   /// Qwen3-TTS requires ailia SDK 1.7.0 or later.
-  /// A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+. Other platforms and builds with
-  /// Core ML disabled return [AILIA_VOICE_STATUS_UNIMPLEMENTED] .
+  /// A model given as a .mlmodelc directory uses Core ML on macOS 15+ and iOS 18+.
+  /// Other platforms return [AILIA_VOICE_STATUS_UNIMPLEMENTED] .
   /// The Core ML Talker is split in two: pass _0.mlmodelc as talker and _1.mlmodelc as talker_1.
   /// Pass NULL as talker_1 for the ONNX Talker. Other combinations return [AILIA_VOICE_STATUS_INVALID_ARGUMENT] .
   /// ONNX and Core ML can be mixed per model. Use ONNX for the encoder of the reference audio.
@@ -4958,7 +4964,7 @@ class ailiaVoiceFFI {
   /// Setting it with ailiaVoiceSetReferenceData gives the same speech without the reference audio. The reference
   /// audio is computed here if it is not yet.
   ///
-  /// It is available only for Qwen3-TTS; GPT-SoVITS returns [AILIA_VOICE_STATUS_UNIMPLEMENTED] , and Tacotron2
+  /// Available for Qwen3-TTS and GPT-SoVITS V2 Pro with a GE-enabled VITS model. Other GPT-SoVITS variants return [AILIA_VOICE_STATUS_UNIMPLEMENTED] , and Tacotron2
   /// [AILIA_VOICE_STATUS_INVALID_STATE] . Call it after opening the model and setting a reference; otherwise, and while
   /// Qwen3-TTS streaming generates a sentence, [AILIA_VOICE_STATUS_INVALID_STATE] is returned.
   ///
@@ -4999,8 +5005,8 @@ class ailiaVoiceFFI {
   /// It is used in the same way as a reference set with ailiaVoiceSetReference, but needs no reference audio. As with
   /// ailiaVoiceSetReference, it can be set before opening the model and is kept when a model is opened again.
   ///
-  /// The reference data is for a Qwen3-TTS model of the same size (0.6B, 1.7B). [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is
-  /// returned for broken reference data and when the open model is not Qwen3-TTS. When the data is set before opening
+  /// Use the same GPT-SoVITS V2 Pro model (GE-enabled VITS) or the same size of Qwen3-TTS. [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is
+  /// returned for broken reference data and when the model types differ. When the data is set before opening
   /// the model, the model type is checked at synthesis, which returns [AILIA_VOICE_STATUS_INVALID_STATE] for another type.
   /// [AILIA_VOICE_STATUS_INVALID_STATE] is also returned while Qwen3-TTS streaming generates a sentence.
   int ailiaVoiceSetReferenceData(
@@ -5636,6 +5642,41 @@ class ailiaVoiceFFI {
               ffi.Pointer<AILIAVoice>)>>('ailiaVoiceGetErrorDetail');
   late final _ailiaVoiceGetErrorDetail = _ailiaVoiceGetErrorDetailPtr
       .asFunction<ffi.Pointer<ffi.Char> Function(ffi.Pointer<AILIAVoice>)>();
+
+  /// Gets the SoC selector for Neuron Adapter or QNN before opening a model.
+  ///
+  /// Parameters:
+  ///
+  /// - `modelName`: Receives a library-owned string on success or NULL on failure.
+  ///
+  /// Returns:
+  ///
+  /// [AILIA_VOICE_STATUS_SUCCESS] on success or an error code on failure.
+  ///
+  /// Detects MediaTek SoCs (e.g. mt6991) without loading the plug-in, then falls back to
+  /// QNN detection (e.g. sm7635 or sc8380xp). A name does not imply model availability.
+  int ailiaVoiceGetModelName(ffi.Pointer<ffi.Pointer<ffi.Char>> modelName) {
+    return _ailiaVoiceGetModelName(modelName);
+  }
+
+  late final _ailiaVoiceGetModelNamePtr = _lookup<
+      ffi.NativeFunction<ffi.Int Function(ffi.Pointer<ffi.Pointer<ffi.Char>>)>>(
+    'ailiaVoiceGetModelName',
+  );
+  late final _ailiaVoiceGetModelName = _ailiaVoiceGetModelNamePtr.asFunction<
+      int Function(ffi.Pointer<ffi.Pointer<ffi.Char>>)>();
+
+  /// Configures low-memory QNN graph switching before opening a model.
+  int ailiaVoiceSetQNNGraphSwitching(ffi.Pointer<AILIAVoice> net, int enabled) {
+    return _ailiaVoiceSetQNNGraphSwitching(net, enabled);
+  }
+
+  late final _ailiaVoiceSetQNNGraphSwitchingPtr = _lookup<
+      ffi.NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.UnsignedInt)>>(
+    'ailiaVoiceSetQNNGraphSwitching',
+  );
+  late final _ailiaVoiceSetQNNGraphSwitching = _ailiaVoiceSetQNNGraphSwitchingPtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>, int)>();
 }
 
 final class _ailiaFileCallback extends ffi.Struct {

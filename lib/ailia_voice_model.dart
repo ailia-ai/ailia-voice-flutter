@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:ffi/ffi.dart'; // malloc
 import 'package:ailia_voice/ailia_voice.dart' as ailia_voice_dart;
+import 'src/qwen3_qnn_packages.dart';
 
 String _ailiaCommonGetPath() {
   if (Platform.isAndroid || Platform.isLinux) {
@@ -132,6 +133,7 @@ class AiliaVoiceModel {
   /// Tracked separately from [available], which only becomes true once a model
   /// has been loaded as well.
   bool _created = false;
+  bool _qnnGraphSwitching = false;
 
   /// Whether to enable debug output.
   bool debug = false;
@@ -729,29 +731,34 @@ class AiliaVoiceModel {
   /// [chineseBert] is the path to the Chinese BERT model file (optional).
   /// [vocab] is the path to the vocabulary file (optional).
   /// [envId] is the execution environment ID.
+  /// For QNN or Neuron, pass [decoder1] and leave [decoder2] and [vits] null.
+  /// For export only, pass the package as [vits].
+  /// Pass null for both decoders to export reference data,
+  /// or for both [ssl] and [sv] to synthesize with [setReferenceData].
   void openGPTSoVITSV2ProModel(
     String encoder,
-    String decoder1,
-    String decoder2,
-    String ssl,
-    String vits,
-    String sv,
+    String? decoder1,
+    String? decoder2,
+    String? ssl,
+    String? vits,
+    String? sv,
     String? chineseBert,
     String? vocab,
     int envId,
   ) {
     _create(envId);
+    _applyQNNGraphSwitching();
 
     int status;
     if (Platform.isWindows){
       status = using((arena) => ailiaVoice.ailiaVoiceOpenGPTSoVITSV2ProModelFileW(
         ppAilia!.value,
         encoder.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        decoder1.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        decoder2.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        ssl.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        vits.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        sv.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
+        decoder1 != null ? decoder1.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
+        decoder2 != null ? decoder2.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
+        ssl != null ? ssl.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
+        vits != null ? vits.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
+        sv != null ? sv.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
         (chineseBert != null) ? chineseBert.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
         (vocab != null) ? vocab.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
       ), malloc);
@@ -759,11 +766,11 @@ class AiliaVoiceModel {
       status = using((arena) => ailiaVoice.ailiaVoiceOpenGPTSoVITSV2ProModelFileA(
         ppAilia!.value,
         encoder.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        decoder1.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        decoder2.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        ssl.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        vits.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        sv.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
+        decoder1 != null ? decoder1.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
+        decoder2 != null ? decoder2.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
+        ssl != null ? ssl.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
+        vits != null ? vits.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
+        sv != null ? sv.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
         (chineseBert != null) ? chineseBert.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
         (vocab != null) ? vocab.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
       ), malloc);
@@ -771,6 +778,63 @@ class AiliaVoiceModel {
     throwError("ailiaVoiceOpenGPTSoVITSV2ProModelFile", status);
 
     _finalizeOpen();
+  }
+
+  /// Returns the MediaTek SoC selector (e.g. mt6991) or queries QNN.
+  /// Throws if detection fails. A name does not guarantee package availability.
+  static String getModelName() {
+    const symbol = 'ailiaVoiceGetModelName';
+    final api = ailia_voice_dart.ailiaVoiceFFI(
+      _ailiaCommonGetLibrary(_ailiaCommonGetVoicePath()),
+    );
+    return using((arena) {
+      final output = arena<ffi.Pointer<ffi.Char>>();
+      final status = api.ailiaVoiceGetModelName(output);
+      if (status != ailia_voice_dart.AILIA_VOICE_STATUS_SUCCESS) {
+        throw StateError('$symbol failed $status');
+      }
+      if (output.value == ffi.nullptr) {
+        throw StateError('$symbol returned no SoC selector');
+      }
+      return output.value.cast<Utf8>().toDartString();
+    }, calloc);
+  }
+
+  /// Selects low-memory QNN graph switching for Qwen3-TTS and GPT-SoVITS V2 Pro.
+  ///
+  /// Call before [openQwen3TTSModel] or [openGPTSoVITSV2ProModel].
+  /// The default is off. Enabling it requires QNN and may increase latency.
+  void setQNNGraphSwitching(bool enabled) {
+    if (available) {
+      throw StateError('Set QNN graph switching before opening the model');
+    }
+    _qnnGraphSwitching = enabled;
+  }
+
+  void _applyQNNGraphSwitching() {
+    if (!_qnnGraphSwitching) return;
+    try {
+      final status = ailiaVoice.ailiaVoiceSetQNNGraphSwitching(ppAilia!.value, 1);
+      throwError('ailiaVoiceSetQNNGraphSwitching', status);
+    } catch (_) {
+      close();
+      rethrow;
+    }
+  }
+
+  /// Opens qwen3_tts_0.6B_<soc>_int16.qnn in [directory] for the detected SoC.
+  void openQwen3TTSQNNModel(
+    String directory, {
+    required String encoder,
+    required String vocab,
+    required String merges,
+    required int envId,
+  }) {
+    final package = resolveQwen3QnnPackage(directory, getModelName());
+    openQwen3TTSModel(
+      encoder, null, null, null, null, null, package,
+      vocab, merges, envId,
+    );
   }
 
   /// Opens a Qwen3-TTS model.
@@ -782,7 +846,7 @@ class AiliaVoiceModel {
   /// (qwen3_tts_talker_*_static_fp16.onnx, or qwen3_tts_talker_*_0.mlmodelc
   /// for Core ML).
   /// [talker1] is the path to the second part of the Core ML talker
-  /// (qwen3_tts_talker_*_1.mlmodelc), or null for the ONNX talker.
+  /// (qwen3_tts_talker_*_1.mlmodelc), or null for ONNX or QNN.
   /// [codePredictor] is the path to the code predictor model file.
   /// [decoder] is the path to the window decoder model file.
   /// [vocab] is the path to the vocabulary file (vocab.json).
@@ -790,32 +854,35 @@ class AiliaVoiceModel {
   /// [envId] is the execution environment ID.
   ///
   /// Throws if the ailia Tokenizer library (1.7.0 or later) is not available.
+  /// For QNN or Neuron, use the ONNX [encoder] and pass the package in [decoder].
+  /// Leave [prompt], [codecEmbedding], [talker], [talker1] and [codePredictor] null.
   /// Core ML models need macOS 15+ or iOS 18+; their first open compiles them
   /// and can take about a minute, so do not call it on the UI thread then.
   void openQwen3TTSModel(
     String encoder,
-    String prompt,
-    String codecEmbedding,
-    String talker,
+    String? prompt,
+    String? codecEmbedding,
+    String? talker,
     String? talker1,
-    String codePredictor,
+    String? codePredictor,
     String decoder,
     String vocab,
     String merges,
     int envId,
   ) {
     _create(envId);
+    _applyQNNGraphSwitching();
 
     int status;
     if (Platform.isWindows){
       status = using((arena) => ailiaVoice.ailiaVoiceOpenQwen3TTSModelFileW(
         ppAilia!.value,
         encoder.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        prompt.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        codecEmbedding.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
-        talker.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
+        prompt != null ? prompt.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
+        codecEmbedding != null ? codecEmbedding.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
+        talker != null ? talker.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
         (talker1 != null) ? talker1.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
-        codePredictor.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
+        codePredictor != null ? codePredictor.toNativeUtf16(allocator: arena).cast<ffi.WChar>() : ffi.nullptr,
         decoder.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
         vocab.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
         merges.toNativeUtf16(allocator: arena).cast<ffi.WChar>(),
@@ -824,11 +891,11 @@ class AiliaVoiceModel {
       status = using((arena) => ailiaVoice.ailiaVoiceOpenQwen3TTSModelFileA(
         ppAilia!.value,
         encoder.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        prompt.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        codecEmbedding.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
-        talker.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
+        prompt != null ? prompt.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
+        codecEmbedding != null ? codecEmbedding.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
+        talker != null ? talker.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
         (talker1 != null) ? talker1.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
-        codePredictor.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
+        codePredictor != null ? codePredictor.toNativeUtf8(allocator: arena).cast<ffi.Char>() : ffi.nullptr,
         decoder.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
         vocab.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
         merges.toNativeUtf8(allocator: arena).cast<ffi.Char>(),
@@ -1188,9 +1255,8 @@ class AiliaVoiceModel {
   /// audio of [setReference].
   ///
   /// [setReferenceData] sets it as the reference without the reference audio.
-  /// Used by Qwen3-TTS after a reference is set (GPT-SoVITS throws); the
-  /// reference audio is computed here if it is not yet. The data holds the
-  /// codes the reference audio is encoded into and the speaker embedding.
+  /// Available for Qwen3-TTS and GPT-SoVITS V2 Pro with a GE-enabled VITS model.
+  /// The data contains the transcript, reference codes and speaker embeddings.
   Uint8List getReferenceData() {
     if (!available) {
       throw Exception("Model not opened yet. wait one second and try again.");
@@ -1209,7 +1275,7 @@ class AiliaVoiceModel {
   /// Sets the reference data of [getReferenceData] as the reference, in place
   /// of [setReference].
   ///
-  /// [data] is reference data from a Qwen3-TTS model of the same size.
+  /// [data] is reference data from the same V2 Pro model or a Qwen3-TTS model of the same size.
   void setReferenceData(Uint8List data) {
     if (!available) {
       throw Exception("Model not opened yet. wait one second and try again.");
