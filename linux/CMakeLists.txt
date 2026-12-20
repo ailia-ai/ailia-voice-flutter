@@ -44,10 +44,20 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GTK)
 # List of absolute paths to libraries that should be bundled with the plugin.
 # This list could contain prebuilt libraries, or libraries created by an
 # external build triggered from this build file.
-set(ailia_voice_bundled_libraries
-  "${CMAKE_CURRENT_SOURCE_DIR}/x64/libailia_voice.so"
-  PARENT_SCOPE
-)
+if(FLUTTER_TARGET_PLATFORM STREQUAL "linux-arm64" OR
+   (NOT FLUTTER_TARGET_PLATFORM AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$"))
+  set(ailia_voice_bundled_libraries
+    "${CMAKE_CURRENT_SOURCE_DIR}/arm64/libailia_voice.so"
+    "${CMAKE_CURRENT_SOURCE_DIR}/arm64/libailia_voice_qnn.so"
+    "${CMAKE_CURRENT_SOURCE_DIR}/arm64/libailia_voice_neuron.so"
+    PARENT_SCOPE
+  )
+else()
+  set(ailia_voice_bundled_libraries
+    "${CMAKE_CURRENT_SOURCE_DIR}/x64/libailia_voice.so"
+    PARENT_SCOPE
+  )
+endif()
 
 # === Tests ===
 # These unit tests can be run from a terminal after building the example.

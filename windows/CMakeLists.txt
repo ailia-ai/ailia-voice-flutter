@@ -61,8 +61,12 @@ endif()
 
 set(ailia_voice_bundled_libraries
   "${CMAKE_CURRENT_SOURCE_DIR}/${AILIA_VOICE_ARCH}/ailia_voice.dll"
-  PARENT_SCOPE
 )
+set(AILIA_VOICE_QNN_DLL "${CMAKE_CURRENT_SOURCE_DIR}/${AILIA_VOICE_ARCH}/ailia_voice_qnn.dll")
+if(AILIA_VOICE_ARCH STREQUAL "arm64" AND EXISTS "${AILIA_VOICE_QNN_DLL}")
+  list(APPEND ailia_voice_bundled_libraries "${AILIA_VOICE_QNN_DLL}")
+endif()
+set(ailia_voice_bundled_libraries "${ailia_voice_bundled_libraries}" PARENT_SCOPE)
 
 # === Tests ===
 # These unit tests can be run from a terminal after building the example, or
