@@ -131,7 +131,13 @@ class StreamingDelta {
 }
 
 // モデル、言語、バックエンド、ストリーミングを個別に選ぶ
-enum VoiceModel { tacotron2, gptSoVITS, gptSoVITSV2, gptSoVITSV3, gptSoVITSV2Pro, qwen3TTS }
+enum VoiceModel {
+  tacotron2, gptSoVITS, gptSoVITSV2, gptSoVITSV3, gptSoVITSV2Pro,
+  distillSmall('small'), distillBase('base'), distillTiny('tiny'), qwen3TTS;
+
+  const VoiceModel([this.distillSize]);
+  final String? distillSize;
+}
 
 // 名前はQwen3-TTSのailiaVoiceSetLanguageに渡す言語コード
 enum VoiceLanguage { ja, en, zh }
@@ -139,16 +145,19 @@ enum VoiceLanguage { ja, en, zh }
 // Core MLはQwen3-TTSのみ（macOS 15以降/iOS 18以降）
 enum VoiceBackend { onnx, coreml }
 
+enum VoiceQuantization { none, int8 }
+
 class VoiceSelection {
   final VoiceModel model;
   final VoiceLanguage language;
   final VoiceBackend backend;
+  final VoiceQuantization quantization;
 
   // LLMの出力のように少しずつ届くテキストを、届いた分から音声にする（Qwen3-TTSのみ）
   final bool streaming;
 
   const VoiceSelection(this.model, this.language,
-      {this.backend = VoiceBackend.onnx, this.streaming = false});
+      {this.backend = VoiceBackend.onnx, this.quantization = VoiceQuantization.none, this.streaming = false});
 }
 
 class TextToSpeech {
@@ -173,6 +182,7 @@ class TextToSpeech {
 
   // モデルが対応している言語。Tacotron2は英語のみ。
   static List<VoiceLanguage> supportedLanguages(VoiceModel model) {
+    if (model.distillSize != null) return [VoiceLanguage.ja];
     return model == VoiceModel.tacotron2 ? [VoiceLanguage.en] : VoiceLanguage.values;
   }
 
@@ -197,6 +207,11 @@ class TextToSpeech {
   static int _osMajorVersion() {
     final RegExpMatch? match = RegExp(r'(\d+)\.\d+').firstMatch(Platform.operatingSystemVersion);
     return match == null ? 0 : int.parse(match.group(1)!);
+  }
+
+  static bool supportsQuantization(VoiceModel model, VoiceBackend backend) {
+    return backend == VoiceBackend.onnx &&
+        (model == VoiceModel.gptSoVITSV2Pro || model.distillSize != null || model == VoiceModel.qwen3TTS);
   }
 
   // ストリーミング入力はQwen3-TTSのみ
@@ -306,6 +321,7 @@ class TextToSpeech {
     if (isV1(s)) return "gpt-sovits";
     if (isV2(s)) return "gpt-sovits-v2";
     if (isV3(s)) return "gpt-sovits-v3";
+    if (s.model.distillSize != null) return "gpt-sovits-v2-pro-distill";
     if (isV2Pro(s)) return "gpt-sovits-v2-pro";
     if (isQwen3TTS(s)) return "qwen3-tts-streaming";
     return "tacotron2";
@@ -344,8 +360,8 @@ class TextToSpeech {
       modelList.add("open_jtalk_dic_utf_8-1.11/unk.dic");
     }
 
-    // G2P英語辞書（全GPT-SoVITS）
-    if (isGPTSoVITS(s)){
+    // 蒸留モデルは日本語のみ
+    if (isGPTSoVITS(s) && s.model.distillSize == null){
       modelList.add("g2p_en");
       modelList.add("averaged_perceptron_tagger_classes.txt");
 
@@ -494,32 +510,22 @@ class TextToSpeech {
       modelList.add("vocab.txt");
     }
 
-    // GPT-SoVITS V2Proモデル
-    if (isV2Pro(s)) {
-      String folder = getModelFolder(s);
-      modelList.add(folder);
-      modelList.add("t2s_encoder.onnx");
-
-      modelList.add(folder);
-      modelList.add("t2s_fsdec.onnx");
-
-      modelList.add(folder);
-      modelList.add("t2s_sdec.opt.onnx");
-
-      modelList.add(folder);
-      modelList.add("cnhubert.onnx");
-
-      modelList.add(folder);
-      modelList.add("vits.onnx");
-
-      modelList.add(folder);
-      modelList.add("sv.onnx");
-
-      modelList.add(folder);
-      modelList.add("chinese-roberta.onnx");
-
-      modelList.add(folder);
-      modelList.add("vocab.txt");
+    // 蒸留モデルはCNHuBERTとSVを通常版と共有する。
+    final size = s.model.distillSize;
+    if (isV2Pro(s) || size != null) {
+      final folder = getModelFolder(s);
+      final suffix = size == null ? '' : '_distill_$size';
+      modelList.addAll([
+        folder, 't2s_encoder$suffix.onnx',
+        folder, 't2s_fsdec$suffix.onnx',
+        folder, 't2s_sdec$suffix.opt.onnx',
+        'gpt-sovits-v2-pro', 'cnhubert.onnx',
+        folder, 'vits$suffix.onnx',
+        'gpt-sovits-v2-pro', 'sv.onnx',
+      ]);
+      if (size == null) {
+        modelList.addAll([folder, 'chinese-roberta.onnx', folder, 'vocab.txt']);
+      }
     }
 
     // Qwen3-TTSモデル（encoderのみfp32、BPEの語彙はqwen3-ttsに置かれている）
@@ -731,12 +737,12 @@ class TextToSpeech {
       String sslFile,
       String vitsFile,
       String svFile,
-      String chineseBertFile,
-      String vocabFile,
+      String? chineseBertFile,
+      String? vocabFile,
       String dicFolderOpenJtalk,
-      String dicFolderG2PEn,
-      String dicFolderG2PCn,
-      String dicFolderG2PW,
+      String? dicFolderG2PEn,
+      String? dicFolderG2PCn,
+      String? dicFolderG2PW,
       {String? userDictPath}) {
     _ailiaVoiceModel.openGPTSoVITSV2ProModel(
         encoderFile, decoderFile, sdecFile, sslFile,
@@ -747,9 +753,15 @@ class TextToSpeech {
       _ailiaVoiceModel.setUserDictionary(userDictPath, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);
     }
     _ailiaVoiceModel.openDictionary(dicFolderOpenJtalk, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_OPEN_JTALK);
-    _ailiaVoiceModel.openDictionary(dicFolderG2PEn, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_G2P_EN);
-    _ailiaVoiceModel.openDictionary(dicFolderG2PCn, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_G2P_CN);
-    _ailiaVoiceModel.openDictionary(dicFolderG2PW, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_G2PW);
+    if (dicFolderG2PEn != null) {
+      _ailiaVoiceModel.openDictionary(dicFolderG2PEn, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_G2P_EN);
+    }
+    if (dicFolderG2PCn != null) {
+      _ailiaVoiceModel.openDictionary(dicFolderG2PCn, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_G2P_CN);
+    }
+    if (dicFolderG2PW != null) {
+      _ailiaVoiceModel.openDictionary(dicFolderG2PW, ailia_voice_dart.AILIA_VOICE_DICTIONARY_TYPE_G2PW);
+    }
   }
 
   // Qwen3-TTSモデルのオープン
@@ -951,7 +963,21 @@ class TextToSpeech {
   //
   // ストリーミングの場合は最初の音声までの時間などを返し、それ以外は空文字列を返す。
   Future<String> run(VoiceSelection s, String outputPath, {bool userDictionary = false, bool playAudio = true}) async {
-    String targetText = getTargetText(s, userDictionary: userDictionary);
+    if (s.quantization == VoiceQuantization.int8 && !supportsQuantization(s.model, s.backend)) {
+      throw ArgumentError('INT8 requires GPT-SoVITS V2 Pro or Qwen3-TTS ONNX models');
+    }
+    _ailiaVoiceModel.setQuantizationMode(s.quantization == VoiceQuantization.int8
+        ? ailia_voice_dart.AILIA_VOICE_QUANTIZATION_INT8
+        : ailia_voice_dart.AILIA_VOICE_QUANTIZATION_NONE);
+    try {
+      await _open(s, userDictionary);
+      return await inference(getTargetText(s, userDictionary: userDictionary), outputPath, s, playAudio: playAudio);
+    } finally {
+      close();
+    }
+  }
+
+  Future<void> _open(VoiceSelection s, bool userDictionary) async {
     String dicFolderOpenJtalk = await getModelPath("open_jtalk/open_jtalk_dic_utf_8-1.11/");
     String? userDictPath;
     if (userDictionary && usesUserDictionary(s)){
@@ -1011,19 +1037,23 @@ class TextToSpeech {
           dicFolderOpenJtalk,
           dicFolderG2PEn, dicFolderG2PCn, dicFolderG2PW,
           userDictPath: userDictPath);
-    } else if (isV2Pro(s)) {
-      String folder = getModelFolder(s);
+    } else if (isV2Pro(s) || s.model.distillSize != null) {
+      final folder = getModelFolder(s);
+      final size = s.model.distillSize;
+      final suffix = size == null ? '' : '_distill_$size';
       openGPTSoVITSV2Pro(
-          await getModelPath("$folder/t2s_encoder.onnx"),
-          await getModelPath("$folder/t2s_fsdec.onnx"),
-          await getModelPath("$folder/t2s_sdec.opt.onnx"),
-          await getModelPath("$folder/cnhubert.onnx"),
-          await getModelPath("$folder/vits.onnx"),
-          await getModelPath("$folder/sv.onnx"),
-          await getModelPath("$folder/chinese-roberta.onnx"),
-          await getModelPath("$folder/vocab.txt"),
+          await getModelPath('$folder/t2s_encoder$suffix.onnx'),
+          await getModelPath('$folder/t2s_fsdec$suffix.onnx'),
+          await getModelPath('$folder/t2s_sdec$suffix.opt.onnx'),
+          await getModelPath('gpt-sovits-v2-pro/cnhubert.onnx'),
+          await getModelPath('$folder/vits$suffix.onnx'),
+          await getModelPath('gpt-sovits-v2-pro/sv.onnx'),
+          size == null ? await getModelPath('$folder/chinese-roberta.onnx') : null,
+          size == null ? await getModelPath('$folder/vocab.txt') : null,
           dicFolderOpenJtalk,
-          dicFolderG2PEn, dicFolderG2PCn, dicFolderG2PW,
+          size == null ? dicFolderG2PEn : null,
+          size == null ? dicFolderG2PCn : null,
+          size == null ? dicFolderG2PW : null,
           userDictPath: userDictPath);
     } else if (isQwen3TTS(s)) {
       String folder = getModelFolder(s);
@@ -1054,12 +1084,6 @@ class TextToSpeech {
             await getModelPath("qwen3-tts/merges.txt"),
             getQwen3Language(s));
       }
-    }
-
-    try {
-      return await inference(targetText, outputPath, s, playAudio: playAudio);
-    } finally {
-      close();
     }
   }
 }

@@ -22,10 +22,11 @@ class _MyAppState extends State<MyApp> {
   final bool _userDictionary = true;
   bool _isRunning = false;
 
-  // モデル、言語、バックエンド、ストリーミングを個別に選ぶ。既定は日本語のGPT-SoVITS V2Pro。
+  // モデル、言語、バックエンド、量子化、ストリーミングを個別に選ぶ。既定は日本語のGPT-SoVITS V2Pro。
   VoiceModel _model = VoiceModel.gptSoVITSV2Pro;
   VoiceLanguage _language = VoiceLanguage.ja;
   VoiceBackend _backend = VoiceBackend.onnx;
+  VoiceQuantization _quantization = VoiceQuantization.none;
   bool _streaming = false;
 
   static const Map<VoiceModel, String> _modelNames = {
@@ -34,6 +35,9 @@ class _MyAppState extends State<MyApp> {
     VoiceModel.gptSoVITSV2: "GPT-SoVITS V2",
     VoiceModel.gptSoVITSV3: "GPT-SoVITS V3",
     VoiceModel.gptSoVITSV2Pro: "GPT-SoVITS V2Pro",
+    VoiceModel.distillSmall: "V2 Pro Distill Small",
+    VoiceModel.distillBase: "V2 Pro Distill Base",
+    VoiceModel.distillTiny: "V2 Pro Distill Tiny",
     VoiceModel.qwen3TTS: "Qwen3-TTS",
   };
 
@@ -46,6 +50,11 @@ class _MyAppState extends State<MyApp> {
   static const Map<VoiceBackend, String> _backendNames = {
     VoiceBackend.onnx: "ONNX",
     VoiceBackend.coreml: "Core ML",
+  };
+
+  static const Map<VoiceQuantization, String> _quantizationNames = {
+    VoiceQuantization.none: "NONE",
+    VoiceQuantization.int8: "INT8",
   };
 
   static const Map<bool, String> _streamingNames = {
@@ -63,13 +72,21 @@ class _MyAppState extends State<MyApp> {
     if (!TextToSpeech.supportsCoreML(model)) {
       _backend = VoiceBackend.onnx;
     }
+    _selectBackend(_backend);
     if (!TextToSpeech.supportsStreaming(model)) {
       _streaming = false;
     }
   }
 
+  void _selectBackend(VoiceBackend backend) {
+    _backend = backend;
+    if (!TextToSpeech.supportsQuantization(_model, backend)) {
+      _quantization = VoiceQuantization.none;
+    }
+  }
+
   VoiceSelection get _selection =>
-      VoiceSelection(_model, _language, backend: _backend, streaming: _streaming);
+      VoiceSelection(_model, _language, backend: _backend, quantization: _quantization, streaming: _streaming);
 
   void _onRun() async {
     if (_isRunning) return;
@@ -113,7 +130,7 @@ class _MyAppState extends State<MyApp> {
       bool enabled, void Function(T value) onSelected) {
     return Row(
       children: [
-        SizedBox(width: 90, child: Text(label, style: const TextStyle(fontSize: 16))),
+        SizedBox(width: 116, child: Text(label, style: const TextStyle(fontSize: 16))),
         Expanded(
           child: DropdownButton<T>(
             value: value,
@@ -146,7 +163,7 @@ class _MyAppState extends State<MyApp> {
         appBar: AppBar(
           title: const Text('ailia Voice Sample'),
         ),
-        body: Padding(
+        body: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +174,10 @@ class _MyAppState extends State<MyApp> {
                   languages.length > 1, (VoiceLanguage language) => _language = language),
               _dropdown<VoiceBackend>('Backend:', _backend, _backendNames,
                   coreML ? VoiceBackend.values : [VoiceBackend.onnx],
-                  coreML, (VoiceBackend backend) => _backend = backend),
+                  coreML, _selectBackend),
+              _dropdown<VoiceQuantization>('Quantization:', _quantization, _quantizationNames,
+                  VoiceQuantization.values, TextToSpeech.supportsQuantization(_model, _backend),
+                  (value) => _quantization = value),
               _dropdown<bool>('Streaming:', _streaming, _streamingNames, const [false, true],
                   TextToSpeech.supportsStreaming(_model), (bool streaming) => _streaming = streaming),
               const SizedBox(height: 16),
