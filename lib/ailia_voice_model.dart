@@ -134,6 +134,7 @@ class AiliaVoiceModel {
   /// has been loaded as well.
   bool _created = false;
   bool _qnnGraphSwitching = false;
+  int _quantizationMode = ailia_voice_dart.AILIA_VOICE_QUANTIZATION_NONE;
 
   /// Whether to enable debug output.
   bool debug = false;
@@ -507,6 +508,18 @@ class AiliaVoiceModel {
     }
 
     _created = true;
+    if (_quantizationMode != ailia_voice_dart.AILIA_VOICE_QUANTIZATION_NONE) {
+      try {
+        final status = ailiaVoice.ailiaVoiceSetQuantizationMode(
+          ppAilia!.value,
+          _quantizationMode,
+        );
+        throwError('ailiaVoiceSetQuantizationMode', status);
+      } catch (_) {
+        close();
+        rethrow;
+      }
+    }
   }
 
   void _finalizeOpen() {
@@ -800,6 +813,21 @@ class AiliaVoiceModel {
     }, calloc);
   }
 
+  /// Selects quantization for GPT-SoVITS V2 Pro and Qwen3-TTS (0.6B and 1.7B) ONNX models.
+  ///
+  /// Call before [openGPTSoVITSV2ProModel] or [openQwen3TTSModel].
+  /// Use AILIA_VOICE_QUANTIZATION_NONE (default) or AILIA_VOICE_QUANTIZATION_INT8.
+  void setQuantizationMode(int mode) {
+    if (available) {
+      throw StateError('Set quantization before opening the model');
+    }
+    if (mode != ailia_voice_dart.AILIA_VOICE_QUANTIZATION_NONE &&
+        mode != ailia_voice_dart.AILIA_VOICE_QUANTIZATION_INT8) {
+      throw ArgumentError.value(mode, 'mode');
+    }
+    _quantizationMode = mode;
+  }
+
   /// Selects low-memory QNN graph switching for Qwen3-TTS and GPT-SoVITS V2 Pro.
   ///
   /// Call before [openQwen3TTSModel] or [openGPTSoVITSV2ProModel].
@@ -1046,10 +1074,9 @@ class AiliaVoiceModel {
 
   /// Sets the seed of the random numbers of speech synthesis.
   ///
-  /// [seed] is 0 or more (0 by default). Every generation starts from it, so
-  /// the same input and settings give the same output; set another seed for
-  /// another output. The retries of [setMaxRetryCount] are reproducible too.
-  /// Qwen3-TTS only.
+  /// Qwen3-TTS uses [seed] (nonnegative, default 0) for Talker and Code Predictor
+  /// sampling at the start of each sentence. Each retry uses a seed derived from
+  /// [seed] and the retry number. See [setMaxRetryCount].
   void setSeed(int seed) {
     int status = ailiaVoice.ailiaVoiceSetSeed(ppAilia!.value, seed);
     throwError("ailiaVoiceSetSeed", status);

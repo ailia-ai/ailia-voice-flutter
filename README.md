@@ -12,7 +12,20 @@ ailia AI Voice can perform speech synthesis offline, only on edge devices, witho
 
 ## Usage
 
-`AiliaVoiceModel` opens a model, sets the reference audio and synthesizes with `inference`. For Qwen3-TTS streaming, call `streamingStart`, then `streamingPushText` and `streamingCompute` as text arrives, `streamingFlush` once at the end of the text, `streamingCompute` until `more` is false, and `streamingEnd`. See the API reference below and the example in `example/`.
+Use `AiliaVoiceModel` to open a model, set the reference audio and synthesize
+speech with `inference`. Call `close` when finished. See the sample in `example/`.
+
+For GPT-SoVITS V2 Pro (including distilled models) and Qwen3-TTS (0.6B and 1.7B)
+ONNX models, you can call `setQuantizationMode(AILIA_VOICE_QUANTIZATION_INT8)`
+before `openGPTSoVITSV2ProModel` or `openQwen3TTSModel` (1.8.0 or later).
+Close the model before changing this setting. Keep the default
+`AILIA_VOICE_QUANTIZATION_NONE` for compiled models.
+
+### Qwen3-TTS streaming
+
+Call `streamingStart`, then `streamingPushText` and `streamingCompute` as text
+arrives. Call `streamingFlush` once at the end of the text. Continue calling
+`streamingCompute` until `more` is false, then call `streamingEnd`.
 
 ### Qualcomm QNN and MediaTek Neuron Adapter
 
@@ -55,10 +68,3 @@ On macOS 15+ and iOS 18+, Qwen3-TTS can run on the Neural Engine with Core ML mo
 https://github.com/ailia-ai/ailia-sdk
 
 The SDK release includes the Flutter API reference in `docs/flutter/en/index.html`.
-
-## Development
-
-The bindings are maintained in the `flutter/` directory of the ailia-voice
-repository and copied to ailia-voice-flutter for releases. See
-[INTERNAL.md](INTERNAL.md) for binding generation and packaging.
-

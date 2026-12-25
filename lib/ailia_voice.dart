@@ -3698,6 +3698,36 @@ class ailiaVoiceFFI {
       int Function(ffi.Pointer<ffi.Pointer<AILIAVoice>>, int, int, int, int,
           AILIAVoiceApiCallback, int)>();
 
+  /// Set the quantization mode for GPT-SoVITS V2 Pro / Qwen3-TTS (0.6B and 1.7B) ONNX models.
+  ///
+  /// Parameters:
+  ///
+  /// - `net`: Instance
+  /// - `mode`: AILIA_VOICE_QUANTIZATION_NONE (default) or AILIA_VOICE_QUANTIZATION_INT8
+  ///
+  /// Returns:
+  ///
+  /// AILIA_VOICE_STATUS_SUCCESS on success or AILIA_VOICE_STATUS_UNIMPLEMENTED if INT8 is unavailable.
+  ///
+  /// Call after ailiaVoiceCreate and before opening a model. With INT8, AILIA_ENVIRONMENT_ID_AUTO
+  /// uses available accelerators alongside the CPU. Selecting the CPU environment disables acceleration.
+  int ailiaVoiceSetQuantizationMode(
+    ffi.Pointer<AILIAVoice> net,
+    int mode,
+  ) {
+    return _ailiaVoiceSetQuantizationMode(
+      net,
+      mode,
+    );
+  }
+
+  late final _ailiaVoiceSetQuantizationModePtr = _lookup<
+          ffi
+          .NativeFunction<ffi.Int Function(ffi.Pointer<AILIAVoice>, ffi.Int)>>(
+      'ailiaVoiceSetQuantizationMode');
+  late final _ailiaVoiceSetQuantizationMode = _ailiaVoiceSetQuantizationModePtr
+      .asFunction<int Function(ffi.Pointer<AILIAVoice>, int)>();
+
   /// Set user dictionary into a network instance.
   ///
   /// Parameters:
@@ -5150,18 +5180,18 @@ class ailiaVoiceFFI {
   ///
   /// If this function is successful, it returns  [AILIA_VOICE_STATUS_SUCCESS] , or an error code otherwise.
   ///
-  /// [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is returned for a negative value.
-  /// Every generation starts its random numbers from the seed, so the same input and settings give the same output.
-  /// Set another seed for another output. Generations run again (see [AILIA_VOICE_STATUS_EOS_NOT_REACHED] ) also
-  /// give the same output for the same input and settings. In streaming, each sentence starts its random numbers
-  /// from the seed.
-  /// The setting is kept when a model is opened again. It applies from the next ailiaVoiceInference, and in streaming
-  /// from the next sentence that starts generating.
+  /// [AILIA_VOICE_STATUS_INVALID_ARGUMENT] is returned for a negative seed.
+  /// Qwen3-TTS uses the specified seed at the start of each generation, beginning with the next
+  /// ailiaVoiceInference call. In streaming mode, it resets the seed for each sentence, starting with
+  /// the next sentence. The setting persists when the model is reopened.
   ///
-  /// How each model uses it:
-  /// - Qwen3-TTS: the sampling of the Talker and the Code Predictor.
-  /// - GPT-SoVITS (V1, V2, V3, V2 Pro): not used. Their random numbers are internal to the models and cannot be set.
-  /// They start from the same numbers every time the process starts, and change with every inference.
+  /// If generation does not reach EOS, each retry uses a seed derived from the specified seed and
+  /// the retry number. Repeating the same input and settings reproduces the sequence of retry seeds.
+  /// See [AILIA_VOICE_STATUS_EOS_NOT_REACHED] for details.
+  ///
+  /// How each model uses the seed:
+  /// - Qwen3-TTS: sampling for the Talker and Code Predictor.
+  /// - GPT-SoVITS (V1, V2, V3, V2 Pro): not used.
   /// - Tacotron2: not used.
   int ailiaVoiceSetSeed(
     ffi.Pointer<AILIAVoice> net,
@@ -6414,6 +6444,10 @@ const int AILIA_VOICE_CLEANER_TYPE_BASIC = 0;
 const int AILIA_VOICE_CLEANER_TYPE_ENGLISH = 1;
 
 const int AILIA_VOICE_FLAG_NONE = 0;
+
+const int AILIA_VOICE_QUANTIZATION_NONE = 0;
+
+const int AILIA_VOICE_QUANTIZATION_INT8 = 1;
 
 const int AILIA_VOICE_STATUS_SUCCESS = 0;
 
